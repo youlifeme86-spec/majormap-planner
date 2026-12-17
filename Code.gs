@@ -24,10 +24,14 @@ function doGet() {
 }
 
 function doPost(e) {
+  let req;
+  try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'json' }); }
+  if (req.action === 'ai') {                      // AI는 오래 걸려서 잠금 없이 처리
+    try { return json_(ai_(req)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const req = JSON.parse(e.postData.contents || '{}');
     if (req.action === 'login') return json_(login_(req));
     if (req.action === 'load')  return json_(load_(req));
     if (req.action === 'save')  return json_(save_(req));
@@ -94,6 +98,78 @@ function save_(r) {
   set('이번 주 Goals', clean_(s.week, 300));
   set('오늘 Goal', clean_(s.today, 300));
   return { ok: true };
+}
+
+/* ---------- AI (Gemini) ----------
+ * 프로젝트 설정(톱니바퀴) → 스크립트 속성 → 속성 추가
+ *   GEMINI_API_KEY : Google AI Studio(aistudio.google.com)에서 만든 API 키
+ *   GEMINI_MODEL   : (선택) 기본값 gemini-flash-latest
+ *   AI_DAILY_LIMIT : (선택) 학생 1명당 하루 AI 사용 횟수, 기본 20
+ */
+function ai_(r) {
+  const sh = sheet_();
+  const row = findRow_(sh, C['토큰'], String(r.token || ''));
+  if (!row || !r.token) return { ok: false, error: 'token' };
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('GEMINI_API_KEY');
+  if (!key) return { ok: false, error: 'nokey' };
+
+  const limit = Number(props.getProperty('AI_DAILY_LIMIT') || 20);
+  const cache = CacheService.getScriptCache();
+  const ck = 'ai:' + row + ':' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+  const used = Number(cache.get(ck) || 0);
+  if (used >= limit) return { ok: false, error: 'limit' };
+  cache.put(ck, String(used + 1), 21600);
+
+  if (r.mode === 'photo') {
+    if (!r.image || r.image.length > 4000000) return { ok: false, error: 'image' };
+    const prompt = [
+      '이 사진은 한국 학생이 손으로 쓴 종이 플래너의 Daily 페이지야.',
+      '보이는 내용을 그대로 읽어서 아래 JSON 하나로만 답해. 추측하지 말고, 안 보이거나 읽기 어려운 칸은 빈 값으로 둬.',
+      '{"dday":"D- 칸 글자","goal":"GOAL 칸","rows":[{"subject":"TASK 칸(과목)","todo":"TO DO 칸","done":true/false(체크 표시가 있으면 true)}],',
+      '"plan":[{"from":"HH:MM","to":"HH:MM"}] (TIME TABLE에서 빗금이나 테두리로 계획한 시간),',
+      '"actual":[{"from":"HH:MM","to":"HH:MM"}] (TIME TABLE에서 색칠한 실제 공부 시간, 24시간제, 새벽은 00:00~05:00),',
+      '"review":"REVIEW 칸"}'
+    ].join('\n');
+    const out = gemini_(key, props, [{ inline_data: { mime_type: 'image/jpeg', data: r.image } }, { text: prompt }], true);
+    let data;
+    try { data = JSON.parse(out); } catch (e) { return { ok: false, error: 'parse' }; }
+    return { ok: true, data: data };
+  }
+
+  if (r.mode === 'coach') {
+    const prompt = [
+      '너는 메이저맵 플래너를 쓰는 중고등학생의 학습 코치야. 학생 이름: ' + clean_(r.name, 20) + ', 만다라트 최종 목표: ' + clean_(r.mandal, 100),
+      '코칭 원칙: 1) 시간이 아니라 행동의 양(문제 수, 지문 수)으로 보기 2) 잘했나 못했나가 아니라 반복되는 오류와 패턴 찾기',
+      '3) 계획(P)과 실제(A)의 차이가 난 시간대와 이유 짚기 4) 다음에 바로 할 수 있는 구체적인 행동 3가지 제안.',
+      '아래 기록(JSON, 시간 단위는 분)을 보고 한국어로, 친근한 존댓말로, 600자 이내로 써. 첫 문장은 잘한 점 하나.',
+      '마지막에 "다음 제안" 아래 번호 3개. 기록이 거의 없으면 기록을 시작하는 방법을 알려 줘. 마크다운 기호(#, *)는 쓰지 마.',
+      JSON.stringify(r.ctx || {}).slice(0, 12000)
+    ].join('\n');
+    return { ok: true, text: gemini_(key, props, [{ text: prompt }], false) };
+  }
+  return { ok: false, error: 'mode' };
+}
+
+function gemini_(key, props, parts, wantJson) {
+  const model = props.getProperty('GEMINI_MODEL') || 'gemini-flash-latest';
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify({
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: Object.assign({ temperature: 0.3 }, wantJson ? { responseMimeType: 'application/json' } : {})
+    })
+  });
+  if (res.getResponseCode() !== 200) throw new Error('AI ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+  const j = JSON.parse(res.getContentText());
+  return (j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(p => p.text || '').join('')) || '';
+}
+
+/** AI 연결 확인: 편집기에서 testAI 선택 → ▶ 실행 → 실행 로그에 답이 나오면 성공 */
+function testAI() {
+  const props = PropertiesService.getScriptProperties();
+  Logger.log(gemini_(props.getProperty('GEMINI_API_KEY'), props, [{ text: '한 문장으로 인사해 줘.' }], false));
 }
 
 /* ---------- 도우미 ---------- */

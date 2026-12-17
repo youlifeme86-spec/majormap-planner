@@ -123,7 +123,7 @@ td input{border:0}
 .wkh span.z{grid-column:span 11;font-size:12px;color:var(--navy);padding:2px;border-radius:4px;background:var(--soft)}
 .wkh span.z.out{grid-column:span 13;background:var(--orgs);color:var(--ink)}
 .wkr{margin-top:2px}
-.wkr b{font-size:12px;display:grid;place-items:center;background:var(--soft);border-radius:4px;color:var(--navy)}
+.wkr b{font-size:12px;line-height:1.2;text-align:center;display:grid;place-items:center;background:var(--soft);border-radius:4px;color:var(--navy)}
 .wc{border:0;min-height:40px;background:var(--soft);border-radius:2px;font-size:11px;font-weight:700;color:#fff;padding:0}
 .wc.e{background:transparent;outline:1px solid var(--line);outline-offset:-1px}
 .wkr .memo{grid-column:2/-1}
@@ -171,6 +171,41 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 30px}
 #login label{font-size:13px;font-weight:700;color:var(--navy);display:grid;gap:2px}
 #login input{border:1px solid var(--line);border-radius:8px;padding:10px}
 #lerr{color:#e5484d;font-size:14px;min-height:1em;margin:0}
+.navr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.navr .t{flex:1 1 auto;text-align:center;font-family:"Black Han Sans",sans-serif;font-size:22px;color:var(--navy);line-height:1.1}
+.navr .t small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--org);font-weight:700}
+.dstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;margin-bottom:10px}
+.dchip{flex:none;width:56px;min-height:64px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;scroll-snap-align:center;line-height:1.15;padding:4px 0}
+.dchip small{font-size:12px;color:var(--mute)}.dchip b{font-size:18px}
+.dchip.wk small{color:var(--org)}
+.dchip.today{border:2px solid var(--navy)}
+.dchip[aria-pressed=true]{background:var(--navyf);color:#fff;border-color:var(--navyf)}.dchip[aria-pressed=true] small{color:#cfe0f0}
+.dchip i{width:7px;height:7px;border-radius:50%;background:transparent}.dchip i.on{background:var(--org)}
+.hint{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.hint b{color:var(--org)}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:180px;margin-top:8px}
+.wbar{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px;font-size:12px;color:var(--mute)}
+.wbar .col{position:relative;width:100%;max-width:46px;flex:1;display:flex;align-items:end}
+.wbar .p{position:absolute;left:0;right:0;bottom:0;border:2px dashed var(--navy);border-radius:6px 6px 0 0}
+.wbar .a{position:relative;width:100%;background:var(--org);border-radius:6px 6px 0 0}
+.wbar b{color:var(--ink);font-size:12px}
+.sbar{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.sbar .tr{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;display:flex}
+.sbar .tr i{display:block;height:100%}
+.sbar span:last-child{text-align:right;color:var(--mute);font-size:13px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.heat div{aspect-ratio:1;border-radius:6px;font-size:12px;padding:3px;display:flex;flex-direction:column;justify-content:space-between;background:var(--soft)}
+.heat div.x{visibility:hidden}.heat div small{font-size:11px;opacity:.85}
+.ins{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ins li{background:var(--orgs);border-radius:10px;padding:8px 12px;font-size:15px}
+.ai{border:2px solid var(--navy);border-radius:12px;padding:12px 14px;margin-top:14px;white-space:pre-wrap}
+.ai .lbl{display:block;margin-bottom:4px}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.big3 div{background:var(--soft);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
+.big3 b{display:block;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:28px;color:var(--navy);line-height:1.1}
+.big3 b.o{color:var(--org)}
+.ph{border:2px dashed var(--org);border-radius:12px;padding:12px;margin-bottom:12px}
+.ph ul{margin:6px 0;padding-left:18px;font-size:14px}
 </style>
 </head>
 <body>
@@ -206,7 +241,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 30px}
 
 <script>
 {
-const TABS=[["start","시작"],["todo","To-do"],["man","만다라트"],["his","3 Month History"],["mon","Monthly"],["wk","Weekly"],["dy","Daily"]];
+const TABS=[["start","시작"],["todo","To-do"],["man","만다라트"],["his","3 Month History"],["mon","Monthly"],["wk","Weekly"],["dy","Daily"],["an","분석"]];
 const TCOL=["#ef6a3a","#1d6fd6","#16a37b","#8a4fd8","#d43c6a","#c98a00","#0f8fa6","#6b7a8c","#7a5230"];
 const HRS=Array.from({length:24},(_,i)=>(6+i)%24);
 const DOW=["월","화","수","목","금","토","일"];
@@ -318,9 +353,9 @@ const lkey=()=>ACC?KEY+":"+ACC.cls+"-"+ACC.no:KEY;
 const api=async body=>{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()};
 let tmr=null,dirty=false,lastOk="";
 const status=(t,c="")=>{const e=document.getElementById("st");if(e){e.textContent=t;e.className="pill "+c}};
-const summary=()=>{const m=S.me;return{mandal:m.man.main,month:m.mon.goal,week:m.wk.goals,today:m.dy.goal,pct:Math.round(["todo","man","his","mon","wk","dy"].reduce((a,k)=>a+Math.min(1,fillCount[k](m)),0)/6*100)}};
+const summary=()=>{const m=S.me;return{mandal:m.man.main,month:m.mons?.[TODAY().slice(0,7)]?.goal||"",week:m.wks?.[mon0(TODAY())]?.goals||"",today:m.dys?.[TODAY()]?.goal||"",pct:Math.round(["todo","man","his","mon","wk","dy"].reduce((a,k)=>a+Math.min(1,fillCount[k](m)),0)/6*100)}};
 async function push(){if(!API_URL||!ACC||!dirty)return;dirty=false;status("저장 중…");
- try{const r=await api({action:"save",token:ACC.token,data:S.me,summary:summary()});
+ try{const r=await api({action:"save",token:ACC.token,data:pack(),summary:summary()});
   if(r.ok){if(!dirty)flag(0);const d=new Date();lastOk=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;status("저장됨 ✓ "+lastOk,"ok")}
   else if(r.error==="token"){status("다시 로그인해 주세요","err");logout(true)}
   else{dirty=true;status("저장 실패 · 폰에 임시 저장","err")}}
@@ -336,10 +371,31 @@ const blank=()=>({
  his:{start:"",leg:[{c:"#1d6fd6",l:""},{c:"#e5484d",l:""},{c:"#16a37b",l:""},{c:"#c98a00",l:""}],days:{}},
  mon:{ym:"",goal:"",habit:Array(31).fill(""),cal:{}},
  wk:{date:"",goals:"",iss:["","",""],tasks:Array.from({length:9},()=>({s:"",t:""})),days:Array.from({length:7},()=>Array(24).fill(0)),memo:Array(7).fill("")},
- dy:{dd:"",date:"",goal:"",rows:Array.from({length:8},()=>({s:"",t:"",c:false})),tt:Array(144).fill(0),rev:""}
+ dy:{dd:"",date:"",goal:"",rows:Array.from({length:8},()=>({s:"",t:"",c:false})),tt:Array(144).fill(0),rev:""},
+ wks:{},dys:{},mons:{}
 });
 const merge=(b,s)=>{if(s&&typeof s==="object"&&!Array.isArray(s)&&b&&typeof b==="object"&&!Array.isArray(b)){for(const k in s)b[k]=k in b?merge(b[k],s[k]):s[k];return b}return s===undefined?b:s};
-let S={mode:"ex",who:"jiwoo",tab:"start",ui:{man:4,mon:null,hp:0,wp:1,dp:1,reset:null},me:blank()};
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pk=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return dkey(d)};
+const mon0=k=>{const d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)};
+const TODAY=()=>dkey(new Date());
+const md=k=>{const d=pk(k);return`${d.getMonth()+1}/${d.getDate()}`};
+const WD=["일","월","화","수","목","금","토"];
+const isBlank=(o,b)=>JSON.stringify(o)===JSON.stringify(b);
+let S={mode:"ex",who:"jiwoo",tab:"start",ui:{man:4,mon:null,hp:0,wp:1,dp:1,reset:null,wk:mon0(TODAY()),day:TODAY(),ym:TODAY().slice(0,7),ar:"wk",photo:null,coach:null},me:blank()};
+function link(){const m=S.me;m.wks=m.wks||{};m.dys=m.dys||{};m.mons=m.mons||{};
+ const B=blank();
+ if(!Object.keys(m.wks).length&&m.wk&&!isBlank(m.wk,B.wk))m.wks[mon0(TODAY())]=m.wk;
+ if(!Object.keys(m.dys).length&&m.dy&&!isBlank(m.dy,B.dy))m.dys[TODAY()]=m.dy;
+ if(!Object.keys(m.mons).length&&m.mon&&!isBlank(m.mon,B.mon))m.mons[m.mon.ym||TODAY().slice(0,7)]=m.mon;
+ m.wk=m.wks[S.ui.wk]||(m.wks[S.ui.wk]=blank().wk);
+ m.dy=m.dys[S.ui.day]||(m.dys[S.ui.day]=blank().dy);
+ m.mon=m.mons[S.ui.ym]||(m.mons[S.ui.ym]={...blank().mon,ym:S.ui.ym});m.mon.ym=S.ui.ym}
+function pack(){const {wk,dy,mon,...r}=S.me;const B=blank();
+ const cl=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>!isBlank(v,f(k))));
+ return{...r,wks:cl(r.wks,()=>B.wk),dys:cl(r.dys,()=>B.dy),mons:cl(r.mons,k=>({...B.mon,ym:k}))}}
 
 /* 예시 → 같은 모양 데이터 */
 const exData=w=>{const e=EX[w];
@@ -363,7 +419,7 @@ const inp=(p,ph,cls="")=>`<input id="f-${p.replace(/\./g,"-")}" data-k="${p}" cl
 const cta=(p,ph)=>`<textarea class="cta" rows="1" id="f-${p.replace(/\./g,"-")}" data-k="${p}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
 const ta=(p,ph,rows=3)=>`<textarea id="f-${p.replace(/\./g,"-")}" data-k="${p}" rows="${rows}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
 
-const save=()=>{try{localStorage.setItem(lkey(),JSON.stringify({me:S.me,mode:S.mode,who:S.who}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(lkey(),JSON.stringify({me:pack(),mode:S.mode,who:S.who}))}catch(e){}};
 const todayStr=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
 
 /* ---------- 섹션 ---------- */
@@ -389,10 +445,10 @@ const fillCount={
 
 function vStart(){
  const d=S.me,e=EX[S.who];
- const info={todo:["To-do","오늘 꼭 할 일 + 보상"],man:["만다라트","목표를 행동 64개로"],his:["3 Month History","100일 색칠 기록"],mon:["Monthly","이번 달 목표 하나"],wk:["Weekly","Task 1~9와 시간표"],dy:["Daily","오늘 계획 vs 실제"]};
- return`<div class="head"><h2>오늘 써 볼 <em>6단계</em></h2></div>
+ const info={todo:["To-do","오늘 꼭 할 일 + 보상"],man:["만다라트","목표를 행동 64개로"],his:["3 Month History","100일 색칠 기록"],mon:["Monthly","이번 달 목표 하나"],wk:["Weekly","Task 1~9와 시간표"],dy:["Daily","오늘 계획 vs 실제"],an:["분석","일·주·월 그래프"]};
+ return`<div class="head"><h2>오늘 써 볼 <em>6단계</em> + 분석</h2></div>
  <p style="margin:0;max-width:62ch">각 단계마다 <b>예시 보기</b>로 꽉 채운 플래너를 보고, <b>직접 쓰기</b>로 바꿔 내 걸 써요. 직접 쓰기 칸에는 흐리게 예시가 깔려 있어서 따라 쓰기 쉬워요.</p>
- <ol class="flow">${Object.entries(info).map(([k,[a,b]])=>`<li><a href="#${k}"><b>${a}</b><small>${b}</small><div class="bar" title="내 작성 정도"><i style="width:${Math.round(Math.min(1,fillCount[k](d))*100)}%"></i></div></a></li>`).join("")}</ol>
+ <ol class="flow">${Object.entries(info).map(([k,[a,b]])=>`<li><a href="#${k}"><b>${a}</b><small>${b}</small>${fillCount[k]?`<div class="bar" title="내 작성 정도"><i style="width:${Math.round(Math.min(1,fillCount[k](d))*100)}%"></i></div>`:""}</a></li>`).join("")}</ol>
  <p class="note">주황 막대 = 내가 직접 쓴 정도</p>
  <div class="sheet" style="margin-top:18px">
   <div class="lbl">목표가 오늘 할 일이 되는 길 · 예시 ${esc(e.name)}</div>
@@ -456,7 +512,8 @@ function vMon(){
  const ok=mo.habit.slice(0,n).filter(x=>x==="O").length,tried=mo.habit.slice(0,n).filter(Boolean).length;
  return`<div class="head"><h2>4. <em>Monthly</em> Plan</h2><span class="note">31일 습관 추적기</span></div>${tips("mon")}
  <div class="sheet">
-  <div class="row2"><div><div class="lbl">달</div><input type="month" id="f-mon-ym" data-k="mon.ym" value="${esc(ym)}"${ro()}></div><div><div class="lbl">이번 달 딱 하나의 목표</div>${inp("mon.goal",PH().mon.goal)}</div></div>
+  ${ed()?`<div class="navr"><button class="btn" data-act="mnav" data-v="-1">◀ 지난달</button><div class="t">${y}년 ${m}월${ym===TODAY().slice(0,7)?"<small>이번 달</small>":`<small><button class="btn" data-act="mnav" data-v="0" style="min-height:32px;padding:2px 10px">이번 달로</button></small>`}</div><button class="btn" data-act="mnav" data-v="1">다음 달 ▶</button></div>`:`<div class="lbl">${y}년 ${m}월</div>`}
+  <div><div class="lbl">이번 달 딱 하나의 목표</div>${inp("mon.goal",PH().mon.goal)}</div>
   <div class="lbl" style="margin-top:16px">${ed()?"날짜를 누르면 일정을 쓸 수 있어요":"일정"}</div>
   <div class="cal" style="margin-top:6px">${["일","월","화","수","목","금","토"].map(x=>`<div class="dw">${x}</div>`).join("")}
   ${cells.map(c=>c?`<button class="cd${sel===c?" sel":""}${y===now.getFullYear()&&m===now.getMonth()+1&&c===now.getDate()?" today":""}" data-act="cday" data-v="${c}"><b>${c}</b>${esc(mo.cal[c]||"")}</button>`:`<div class="cd x"></div>`).join("")}</div>
@@ -471,7 +528,8 @@ function vWk(){
  const d=D(),w=d.wk,pw=PH().wk,pen=S.ui.wp;
  return`<div class="head"><h2>5. <em>Weekly</em> Plan</h2><span class="note">Task 1~9 · 시간표</span></div>${tips("wk")}
  <div class="sheet">
-  <div class="row2"><div><div class="lbl">DATE</div>${inp("wk.date",pw.date)}</div><div><div class="lbl">Weekly Goals · 이번 주 반드시 이룰 성과</div>${ta("wk.goals",pw.goals,2)}</div></div>
+  ${ed()?wkNav():`<div class="lbl">DATE</div>${inp("wk.date",pw.date)}`}
+  <div style="margin-top:10px"><div class="lbl">Weekly Goals · 이번 주 반드시 이룰 성과</div>${ta("wk.goals",pw.goals,2)}</div>
   <div class="lbl" style="margin-top:14px">ISSUES · 이번 주 공부를 방해한 구체적인 오류 원인</div>
   ${w.iss.map((_,i)=>inp(`wk.iss.${i}`,pw.iss[i])).join("")}
   <div class="lbl" style="margin-top:16px">TASK 1~9 · 과목 / 할 일</div>
@@ -480,7 +538,7 @@ function vWk(){
   <p class="note">→ 가로로 밀면 저녁 Output 시간(17시~새벽 5시)이 나와요.</p><div class="scroll" style="margin-top:6px"><div class="wk">
    <div class="wkh"><span></span><span class="z">Input · 학교 06~16시</span><span class="z out">Output · 자습 17~05시</span></div>
    <div class="wkh"><span></span>${HRS.map(h=>`<span>${h}</span>`).join("")}</div>
-   ${DOW.map((dn,r)=>`<div class="wkr"><b>${dn}</b>${w.days[r].map((t,c)=>`<button class="wc${t?"":" e"}" style="${t?`background:${TCOL[t-1]}`:""}" data-act="wcell" data-v="${r}.${c}" aria-label="${dn} ${HRS[c]}시 ${t?"Task "+t:"빈칸"}"${ed()?"":" tabindex=\"-1\""}>${t||""}</button>`).join("")}</div><div class="wkr"><span></span><div class="memo">${inp(`wk.memo.${r}`,pw.memo[r]||"메모")}</div></div>`).join("")}
+   ${DOW.map((dn,r)=>`<div class="wkr"><b>${dn}${ed()?`<br>${pk(addD(S.ui.wk,r)).getDate()}`:""}</b>${w.days[r].map((t,c)=>`<button class="wc${t?"":" e"}" style="${t?`background:${TCOL[t-1]}`:""}" data-act="wcell" data-v="${r}.${c}" aria-label="${dn} ${HRS[c]}시 ${t?"Task "+t:"빈칸"}"${ed()?"":" tabindex=\"-1\""}>${t||""}</button>`).join("")}</div><div class="wkr"><span></span><div class="memo">${inp(`wk.memo.${r}`,pw.memo[r]||"메모")}</div></div>`).join("")}
   </div></div>
  </div>${resetBar("wk")}`;
 }
@@ -490,8 +548,8 @@ function vDy(){
  const P=y.tt.filter(v=>v&1).length*10,A=y.tt.filter(v=>v&2).length*10;
  const f=m=>`${Math.floor(Math.abs(m)/60)}시간 ${Math.abs(m)%60}분`;
  return`<div class="head"><h2>6. <em>Daily</em> Plan</h2><span class="note">오늘 계획 vs 실제</span></div>${tips("dy")}
- <div class="sheet"><div class="dgrid"><div>
-  <div class="ddtop"><div><div class="lbl">D- · 특정 목표일</div><input id="f-dy-dd" data-k="dy.dd" class="dd" value="${esc(y.dd)}" placeholder="${esc(ed()?py.dd:"")}"${ro()}></div><div><div class="lbl">DATE</div>${inp("dy.date",py.date)}</div></div>
+ ${ed()?dStrip()+photoBox():""}<div class="sheet"><div class="dgrid"><div>
+  <div class="ddtop"><div><div class="lbl">D- · 특정 목표일</div><input id="f-dy-dd" data-k="dy.dd" class="dd" value="${esc(y.dd)}" placeholder="${esc(ed()?py.dd:"")}"${ro()}></div><div><div class="lbl">DATE</div>${ed()?`<div style="font-size:18px;font-weight:700;padding:6px 4px">${pk(S.ui.day).getMonth()+1}월 ${pk(S.ui.day).getDate()}일 (${WD[pk(S.ui.day).getDay()]})</div>`:inp("dy.date",py.date)}</div></div>
   <div class="lbl">GOAL · 오늘 반드시 달성할 목표 (행동의 양으로)</div>${ta("dy.goal",py.goal,3)}
   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th style="width:24%">TASK</th><th>TO DO</th><th style="width:52px">완료</th></tr></thead><tbody>
   ${y.rows.map((r,i)=>`<tr><td>${inp(`dy.rows.${i}.s`,py.rows[i]?.s||"")}</td><td>${cta(`dy.rows.${i}.t`,py.rows[i]?.t||"")}</td><td><button class="chk" data-act="tog" data-v="dy.rows.${i}.c" aria-pressed="${!!r.c}" aria-label="완료"${ed()?"":" disabled"}><i>${r.c?"✓":""}</i></button></td></tr>`).join("")}
@@ -505,7 +563,109 @@ function vDy(){
  </div></div></div>${resetBar("dy")}`;
 }
 
-const VIEWS={start:vStart,todo:vTodo,man:vMan,his:vHis,mon:vMon,wk:vWk,dy:vDy};
+function wkNav(){const k=S.ui.wk,cur=mon0(TODAY());const prev=S.me.wks[addD(k,-7)];
+ const lab=k===cur?"이번 주":k===addD(cur,-7)?"지난주":k===addD(cur,7)?"다음 주":"";
+ return`<div class="navr"><button class="btn" data-act="wnav" data-v="-1">◀ 지난주</button><div class="t">${md(k)} ~ ${md(addD(k,6))}<small>${lab||`<button class="btn" data-act="wnav" data-v="0" style="min-height:32px;padding:2px 10px">이번 주로</button>`}</small></div><button class="btn" data-act="wnav" data-v="1">다음 주 ▶</button></div>
+ ${prev&&prev.iss.some(Boolean)?`<div class="hint"><b>지난주 Issues</b> → 이번 주 Task에 해결책을 넣어 보세요<br>${prev.iss.filter(Boolean).map(esc).join("<br>")}</div>`:""}`}
+function dfilled(o){return!!o&&(o.goal||o.rev||o.rows.some(r=>r.t)||o.tt.some(Boolean))}
+function dStrip(){const t=TODAY();const ks=Array.from({length:36},(_,i)=>addD(t,i-28));
+ setTimeout(()=>document.querySelector('.dchip[aria-pressed=true]')?.scrollIntoView({inline:"center",block:"nearest"}),0);
+ return`<div class="dstrip" aria-label="날짜 고르기">${ks.map(k=>{const d=pk(k),w=d.getDay();return`<button class="dchip${k===t?" today":""}${w===0||w===6?" wk":""}" data-act="dnav" data-v="${k}" aria-pressed="${k===S.ui.day}"><small>${d.getDate()===1||k===ks[0]?d.getMonth()+1+"월 ":""}${WD[w]}</small><b>${d.getDate()}</b><i class="${dfilled(S.me.dys[k])?"on":""}"></i></button>`}).join("")}</div>`}
+function photoBox(){if(!API_URL||!ACC)return"";const p=S.ui.photo;
+ let body="";
+ if(p?.state==="loading")body=`<p style="margin:6px 0 0">사진을 읽는 중이에요… (10~20초)</p>`;
+ else if(p?.state==="err")body=`<p style="margin:6px 0 0;color:#e5484d">${esc(p.msg)}</p>`;
+ else if(p?.state==="ok"){const x=p.data;body=`<div class="lbl" style="margin-top:8px">사진에서 읽은 내용 · 확인하고 넣어 주세요</div><ul>
+  ${x.dday?`<li>D- : ${esc(x.dday)}</li>`:""}${x.goal?`<li>GOAL : ${esc(x.goal)}</li>`:""}
+  ${(x.rows||[]).map(r=>`<li>${r.done?"✓ ":""}${esc(r.subject)} · ${esc(r.todo)}</li>`).join("")}
+  ${(x.actual||[]).length?`<li>실제 공부 시간 ${x.actual.map(a=>esc(a.from)+"~"+esc(a.to)).join(", ")}</li>`:""}
+  ${x.review?`<li>REVIEW : ${esc(x.review)}</li>`:""}</ul>
+  <div class="tools" style="margin:0"><button class="btn o" data-act="phApply">${pk(S.ui.day).getMonth()+1}/${pk(S.ui.day).getDate()}에 넣기</button><button class="btn" data-act="phX">취소</button></div>`}
+ return`<div class="ph"><div class="tools" style="margin:0"><button class="btn o" data-act="photo">종이 플래너 사진으로 채우기</button><span class="note" style="margin:0">Daily 페이지를 찍으면 AI가 읽어서 이 날짜에 넣어 줘요</span></div><input type="file" id="photo" accept="image/*" hidden>${body}</div>`}
+async function readPhoto(el){const f=el.files?.[0];el.value="";if(!f)return;S.ui.photo={state:"loading"};render(true);
+ try{const b64=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.82).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(f)});
+  const r=await api({action:"ai",mode:"photo",token:ACC.token,image:b64});
+  S.ui.photo=r.ok?{state:"ok",data:r.data||{}}:{state:"err",msg:r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요.":"사진을 읽지 못했어요. 밝은 곳에서 페이지 전체가 나오게 다시 찍어 주세요."}}
+ catch(e){S.ui.photo={state:"err",msg:"인터넷 연결을 확인해 주세요."}}
+ render(true)}
+function applyPhoto(){const x=S.ui.photo?.data;if(!x||!ed())return;const y=S.me.dy;
+ if(x.dday&&!y.dd)y.dd=String(x.dday);
+ if(x.goal)y.goal=y.goal?y.goal+"\n"+x.goal:String(x.goal);
+ let i=0;for(const r of x.rows||[]){while(i<y.rows.length&&(y.rows[i].s||y.rows[i].t))i++;if(i>=y.rows.length)y.rows.push({s:"",t:"",c:false});y.rows[i]={s:String(r.subject||""),t:String(r.todo||""),c:!!r.done};i++}
+ if(x.review)y.rev=y.rev?y.rev+"\n"+x.review:String(x.review);
+ const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?+m[1]+(+m[2])/60:null};
+ const mark=(list,bit)=>{for(const a of list||[]){const f=hm(a.from),t=hm(a.to);if(f==null||t==null)continue;let s=hIdx(f),e=hIdx(t);if(e<=s)e=144;for(let j=s;j<e&&j<144;j++)y.tt[j]|=bit}};
+ mark(x.plan,1);mark(x.actual,2);
+ S.ui.photo=null;save();snap();queue();render(true)}
+
+/* ---------- 분석 ---------- */
+const hash=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+const EXDAYS={};
+function exDays(w){if(EXDAYS[w])return EXDAYS[w];const e=EXD[w].dy,out={};const t=TODAY();
+ for(let i=0;i<42;i++){const k=addD(t,-i),d=pk(k),wd=d.getDay(),r=hash(i*7+(w==="minjun"?3:1));
+  if(i>3&&r<.12)continue;
+  let A=wd===0||wd===6?Math.round((60+r*180)/10)*10:Math.round((150+r*130)/10)*10;if(i===0){A=0}
+  const P=A+Math.round((10+hash(i+50)*60)/10)*10;
+  const tt=Array(144).fill(0);for(let j=0;j<P/10;j++)tt[(66+j)%144]|=1;for(let j=0;j<A/10;j++)tt[(66+j)%144]|=2;
+  if(i===0){out[k]=e;continue}
+  const rows=e.rows.filter(x=>x.t).map((x,j)=>({...x,c:hash(i*13+j)<.55+A/700}));
+  out[k]={...e,rows,tt,rev:""}}
+ return EXDAYS[w]=out}
+function dstat(o){if(!o)return null;const P=o.tt.filter(v=>v&1).length*10,A=o.tt.filter(v=>v&2).length*10;const rows=o.rows.filter(r=>r.t||r.s);return{P,A,rows,done:rows.filter(r=>r.c).length}}
+const hmTxt=m=>`${Math.floor(Math.abs(m)/60)}시간${Math.abs(m)%60?` ${Math.abs(m)%60}분`:""}`;
+function subj(list){const m={};for(const r of list){const k=(r.s||"기타").trim()||"기타";m[k]=m[k]||{t:0,d:0};m[k].t++;if(r.c)m[k].d++}return Object.entries(m).sort((a,b)=>b[1].t-a[1].t)}
+function sBars(list){const ss=subj(list);if(!ss.length)return`<p class="note">아직 Daily에 TASK(과목)를 쓴 날이 없어요.</p>`;const mx=Math.max(...ss.map(x=>x[1].t));
+ return ss.map(([k,v],i)=>`<div class="sbar"><span>${esc(k)}</span><div class="tr"><i style="width:${v.d/mx*100}%;background:${TCOL[i%9]}"></i><i style="width:${(v.t-v.d)/mx*100}%;background:${TCOL[i%9]};opacity:.3"></i></div><span>${v.d}/${v.t} 완료</span></div>`).join("")}
+function vAn(){const ex=!ed();const days=ex?exDays(S.who):S.me.dys;const ar=S.ui.ar;const t=TODAY();
+ const seg=`<div class="seg" style="background:var(--navyf)">${[["dy","일간"],["wk","주간"],["mo","월간"]].map(([k,l])=>`<button data-act="ar" data-v="${k}" aria-pressed="${ar===k}">${l}</button>`).join("")}</div>`;
+ let body="",ins=[],ctx={};
+ if(ar==="dy"){const k=ex?t:S.ui.day,o=days[k],st=dstat(o);
+  body=`${ex?"":dStrip()}<div class="lbl">${pk(k).getMonth()+1}월 ${pk(k).getDate()}일 (${WD[pk(k).getDay()]})</div>`+(st&&(st.P||st.A||st.rows.length)?`<div class="big3"><div><b>${hmTxt(st.P)}</b>계획 P</div><div><b class="o">${hmTxt(st.A)}</b>실제 A</div><div><b>${st.A-st.P<0?"−":"+"}${hmTxt(st.A-st.P)}</b>A − P</div><div><b>${st.done}/${st.rows.length}</b>완료한 할 일</div></div><div class="lbl">과목별 완료</div>${sBars(st.rows)}${o.rev?`<div class="lbl" style="margin-top:12px">REVIEW</div><p style="margin:4px 0;white-space:pre-wrap">${esc(o.rev)}</p>`:""}`:`<p>이 날은 아직 기록이 없어요. Daily에서 써 보세요.</p>`);
+  if(st){if(st.P&&st.A<st.P)ins.push(`계획보다 ${hmTxt(st.P-st.A)} 덜 했어요. 시간표에서 빈 칸이 생긴 시간대를 Review에 적어 보세요.`);if(st.rows.length&&st.done===st.rows.length)ins.push("오늘 할 일을 전부 끝냈어요! 보상을 꼭 챙기세요.");if(st.rows.length&&!o.rev)ins.push("Review가 비어 있어요. ‘어디서 틀렸고 내일 어떻게 고칠지’ 한 줄만 써도 패턴이 보여요.")}
+  ctx={range:"day",date:k,stat:st&&{P:st.P,A:st.A,done:st.done,total:st.rows.length},rows:st?.rows,review:o?.rev,goal:o?.goal}}
+ else if(ar==="wk"){const w0=ex?mon0(addD(t,-7)):S.ui.wk;const ks=Array.from({length:7},(_,i)=>addD(w0,i));const sts=ks.map(k=>dstat(days[k]));
+  const mx=Math.max(60,...sts.map(s=>s?Math.max(s.P,s.A):0));const A=sts.reduce((a,s)=>a+(s?.A||0),0),P=sts.reduce((a,s)=>a+(s?.P||0),0);
+  const rows=sts.flatMap(s=>s?.rows||[]);const done=rows.filter(r=>r.c).length;const studied=sts.filter(s=>s&&s.A).length;
+  body=`${ex?"":`<div class="navr"><button class="btn" data-act="wnav" data-v="-1">◀</button><div class="t">${md(w0)} ~ ${md(addD(w0,6))}${w0===mon0(t)?"<small>이번 주</small>":""}</div><button class="btn" data-act="wnav" data-v="1">▶</button></div>`}${ex?`<div class="lbl">${md(w0)} ~ ${md(addD(w0,6))} · 지난주</div>`:""}
+  <div class="big3"><div><b class="o">${hmTxt(A)}</b>이번 주 실제 A</div><div><b>${hmTxt(P)}</b>계획 P</div><div><b>${rows.length?Math.round(done/rows.length*100):0}%</b>할 일 완료율</div><div><b>${studied}일</b>공부한 날</div></div>
+  <div class="lbl">요일별 공부 시간 · 점선 = 계획, 주황 = 실제</div>
+  <div class="wbars">${ks.map((k,i)=>{const s=sts[i];return`<div class="wbar"><b>${s&&s.A?hmTxt(s.A).replace("시간","h").replace("분","m"):""}</b><div class="col">${s?`<div class="p" style="height:${s.P/mx*100}%"></div><div class="a" style="height:${s.A/mx*100}%"></div>`:""}</div>${DOW[i]} ${pk(k).getDate()}</div>`}).join("")}</div>
+  <div class="lbl" style="margin-top:16px">과목별 할 일 · 진한 색 = 완료</div>${sBars(rows)}`;
+  const wd=sts.slice(0,5).reduce((a,s)=>a+(s?.A||0),0)/5,we=sts.slice(5).reduce((a,s)=>a+(s?.A||0),0)/2;
+  if(P&&A<P)ins.push(`이번 주 계획보다 ${hmTxt(P-A)} 덜 했어요. 가장 차이가 큰 날의 Review를 다시 보세요.`);
+  if(addD(w0,6)<t&&wd&&we<wd*.5)ins.push(`주말 하루 평균(${hmTxt(Math.round(we))})이 평일(${hmTxt(Math.round(wd))})의 절반도 안 돼요. 주말 오전 공부 블록을 Weekly에 넣어 보세요.`);
+  const ss=subj(rows);if(ss.length){const low=ss.filter(([,v])=>v.t>=2&&v.d/v.t<.5);ins.push(`가장 많이 계획한 과목은 ${ss[0][0]}(${ss[0][1].t}개)예요.`);if(low.length)ins.push(`${low.map(x=>x[0]).join(", ")}은(는) 완료율이 50%보다 낮아요. 할 일을 더 작게 쪼개 보세요.`)}
+  ctx={range:"week",from:w0,days:ks.map((k,i)=>({date:k,P:sts[i]?.P||0,A:sts[i]?.A||0,done:sts[i]?.done||0,total:sts[i]?.rows.length||0,review:days[k]?.rev||""})),subjects:ss.map(([k,v])=>({subject:k,done:v.d,total:v.t})),issues:(ex?EXD[S.who].wk:S.me.wks[w0])?.iss?.filter(Boolean)}}
+ else{const ym=ex?t.slice(0,7):S.ui.ym;const [y,m]=ym.split("-").map(Number);const n=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();
+  const ks=Array.from({length:n},(_,i)=>`${ym}-${pad(i+1)}`);const sts=ks.map(k=>dstat(days[k]));const mx=Math.max(60,...sts.map(s=>s?.A||0));
+  const A=sts.reduce((a,s)=>a+(s?.A||0),0);const studied=sts.filter(s=>s&&s.A).length;const rows=sts.flatMap(s=>s?.rows||[]);
+  let best=0,cur=0;for(const s of sts){if(s&&s.A){cur++;best=Math.max(best,cur)}else cur=0}
+  body=`${ex?"":`<div class="navr"><button class="btn" data-act="mnav" data-v="-1">◀</button><div class="t">${y}년 ${m}월</div><button class="btn" data-act="mnav" data-v="1">▶</button></div>`}
+  <div class="big3"><div><b class="o">${hmTxt(A)}</b>이번 달 실제 A</div><div><b>${studied}일</b>공부한 날</div><div><b>${studied?hmTxt(Math.round(A/studied/10)*10):"0시간"}</b>공부한 날 평균</div><div><b>${best}일</b>최장 연속</div></div>
+  <div class="lbl">날짜별 실제 공부 시간 · 진할수록 많이</div>
+  <div class="heat" style="margin-top:6px">${["일","월","화","수","목","금","토"].map(x=>`<div style="background:none;aspect-ratio:auto;align-items:center;font-weight:700;color:var(--navy)">${x}</div>`).join("")}${Array(first).fill('<div class="x"></div>').join("")}${ks.map((k,i)=>{const a=sts[i]?.A||0,al=a?.15+a/mx*.85:0;return`<div style="${a?`background:rgba(242,107,58,${al.toFixed(2)});color:${al>.55?"#fff":"inherit"}`:""}"><b>${i+1}</b><small>${a?hmTxt(a).replace("시간","h").replace("분","m").replace(" ",""):""}</small></div>`}).join("")}</div>
+  <div class="lbl" style="margin-top:16px">이번 달 과목별 할 일</div>${sBars(rows)}`;
+  if(best>=7)ins.push(`${best}일 연속 기록이 있어요. "나도 하면 되는 사람"이라는 증거예요.`);
+  if(studied&&studied<n/2&&ym===t.slice(0,7))ins.push("기록한 날이 아직 절반이 안 돼요. 3 Month History 색칠과 같이 매일 밤 5분 기록부터 해 보세요.");
+  ctx={range:"month",ym,A,studied,best,subjects:subj(rows).map(([k,v])=>({subject:k,done:v.d,total:v.t}))}}
+ S.ui.ctx=ctx;
+ const c=S.ui.coach;const canAI=!ex&&API_URL&&ACC;
+ const coachBox=ex?`<div class="ai"><span class="lbl">AI 코치 분석 · 예시</span>${esc(EX_COACH[S.who])}</div>`:canAI?`<div class="tools"><button class="btn o" data-act="coach">AI 코치에게 ${ar==="dy"?"오늘":ar==="wk"?"이번 주":"이번 달"} 분석 받기</button></div>${c?`<div class="ai"><span class="lbl">AI 코치 분석</span>${c.state==="loading"?"분석하는 중이에요… (10초 정도)":esc(c.text)}</div>`:""}`:"";
+ return`<div class="head"><h2><em>공부</em> 분석</h2>${seg}</div>
+ <div class="sheet">${body}
+ ${ins.length?`<div class="lbl" style="margin-top:16px">이렇게 해 보세요</div><ul class="ins">${ins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ ${coachBox}
+ ${ex?`<p class="note">예시 학생의 최근 6주 기록을 지어내서 보여 주는 화면이에요. 직접 쓰기에서는 내 Daily 기록으로 그려져요.</p>`:`<p class="note">Daily의 TASK(과목)·완료 체크·시간표(P/A)로 계산해요.</p>`}
+ </div>`}
+const EX_COACH={jiwoo:"이번 주 수학을 가장 많이 계획했는데 완료율도 높아서 좋아요. 다만 계획보다 실제 시간이 매일 30~50분씩 비어요. Review를 보면 21시 전후에 폰 때문에 끊기는 일이 반복돼요.\n다음 주 제안\n1) 21시 블록 시작 전에 폰을 거실에 두기 (Weekly Issues에 적기)\n2) 조건부확률 '독립 사건 판단' 오류가 두 번 나왔어요 → Task 1에 같은 유형 5문제 먼저\n3) 과학 실험 순서도가 계속 밀려요 → 아침 6:30 블록으로 고정",
+ minjun:"수학·물리 할 일은 꾸준히 끝내고 있어요. 계획 대비 실제 시간이 하루 평균 20~40분 적은데, 대부분 22시 이후 고난도 블록이에요.\n다음 주 제안\n1) 치환적분 dx→du 변환 누락이 반복돼요 → 풀이마다 변환 줄을 따로 쓰는 규칙\n2) 물리 충돌 문제 계 설정에서 막힘 → 아침 첫 블록에 FBD 먼저 연습 3문제\n3) R&E는 토요일 3시간 블록이 잘 지켜지고 있어요. 그대로 유지하세요."};
+async function coach(){if(!API_URL||!ACC)return;S.ui.coach={state:"loading"};render(true);
+ try{const r=await api({action:"ai",mode:"coach",token:ACC.token,ctx:S.ui.ctx,mandal:S.me.man.main,name:ACC.name});
+  S.ui.coach={state:r.ok?"ok":"err",text:r.ok?r.text:r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요. 내일 다시 해 보세요.":"분석하지 못했어요. 잠시 뒤 다시 눌러 주세요."}}
+ catch(e){S.ui.coach={state:"err",text:"인터넷 연결을 확인해 주세요."}}
+ render(true)}
+
+const VIEWS={start:vStart,todo:vTodo,man:vMan,his:vHis,mon:vMon,wk:vWk,dy:vDy,an:vAn};
 const $=id=>document.getElementById(id);
 function render(keepScroll){
  const y=scrollY;
@@ -526,7 +686,7 @@ document.addEventListener("input",e=>{const k=e.target.dataset?.k;if(!k||!ed())r
  else if(k.startsWith("man.act")){const [,,b,c]=k.split(".");document.querySelectorAll(".mblk")[b]?.querySelectorAll(".mc")[c]?.replaceChildren(e.target.value)}
  else if(k==="man.main"){document.querySelectorAll(".mblk")[4]?.querySelectorAll(".mc")[4]?.replaceChildren(e.target.value)}
  save();snap();queue()});
-document.addEventListener("change",e=>{const k=e.target.dataset?.k;if(k&&ed()&&/^(his\.start|mon\.ym|mon\.goal|mon\.cal)/.test(k))render(true)});
+document.addEventListener("change",e=>{if(e.target.id==="photo"){readPhoto(e.target);return}const k=e.target.dataset?.k;if(k&&ed()&&/^(his\.start|mon\.goal|mon\.cal)/.test(k))render(true)});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-mode],[data-act]");if(!b)return;
  if(b.dataset.mode==="me"&&API_URL&&!ACC){showLogin();return}
@@ -535,6 +695,14 @@ document.addEventListener("click",e=>{
  if(a==="who"){S.who=v;save();snap();render(true);return}
  if(a==="mblk"){S.ui.man=+v;render(true);document.querySelector(".medit")?.scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(a==="cday"){if(!ed())return;S.ui.mon=+v;render(true);$("f-mon-cal")?.focus();return}
+ if(a==="wnav"){S.ui.wk=v==="0"?mon0(TODAY()):addD(S.ui.wk,7*+v);link();render(true);return}
+ if(a==="dnav"){S.ui.day=v;S.ui.wk=mon0(v);S.ui.photo=null;link();render(true);return}
+ if(a==="mnav"){if(v==="0")S.ui.ym=TODAY().slice(0,7);else{const [y,mm]=S.ui.ym.split("-").map(Number);const d=new Date(y,mm-1+(+v),1);S.ui.ym=`${d.getFullYear()}-${pad(d.getMonth()+1)}`}S.ui.mon=null;link();render(true);return}
+ if(a==="ar"){S.ui.ar=v;render(true);return}
+ if(a==="coach"){coach();return}
+ if(a==="photo"){$("photo")?.click();return}
+ if(a==="phApply"){applyPhoto();return}
+ if(a==="phX"){S.ui.photo=null;render(true);return}
  if(!ed())return;
  const m=S.me;
  if(a==="tog")set(m,v,!get(m,v));
@@ -547,7 +715,7 @@ document.addEventListener("click",e=>{
  else if(a==="tc"){m.dy.tt[v]^=S.ui.dp}
  else if(a==="reset")S.ui.reset=v;
  else if(a==="resetN")S.ui.reset=null;
- else if(a==="resetY"){m[v]=blank()[v];S.ui.reset=null}
+ else if(a==="resetY"){const mp={wk:["wks",S.ui.wk],dy:["dys",S.ui.day],mon:["mons",S.ui.ym]}[v];if(mp)delete m[mp[0]][mp[1]];else m[v]=blank()[v];link();S.ui.reset=null}
  save();snap();render(true);
  if(/^(tog|hday|hab|wcell|tc|resetY)$/.test(a))queue();
 });
@@ -558,7 +726,7 @@ function acct(){const e=document.getElementById("acct");
  if(!API_URL){e.innerHTML="";return}
  e.innerHTML=ACC?`<span><b>${esc(ACC.cls)}반 ${esc(ACC.no)}번 ${esc(ACC.name)}</b></span><span id="st" class="pill${lastOk?" ok":""}">${lastOk?"저장됨 ✓ "+lastOk:"불러옴"}</span><button type="button" id="lout">나가기</button>`:`<button type="button" id="lin">내 플래너 열기</button>`}
 function showLogin(){document.getElementById("login").classList.add("on");document.getElementById("lerr").textContent="";setTimeout(()=>document.getElementById("lcls").focus(),50)}
-function logout(silent){if(!silent&&dirty)push();ACC=null;try{localStorage.removeItem("mmAcc")}catch(e){}S.me=blank();S.mode="ex";acct();render();if(!silent)showLogin()}
+function logout(silent){if(!silent&&dirty)push();ACC=null;try{localStorage.removeItem("mmAcc")}catch(e){}S.me=blank();link();S.mode="ex";acct();render();if(!silent)showLogin()}
 document.getElementById("acct").addEventListener("click",e=>{if(e.target.id==="lout")logout();if(e.target.id==="lin")showLogin()});
 document.getElementById("lskip").addEventListener("click",()=>{document.getElementById("login").classList.remove("on");S.mode="ex";render()});
 document.getElementById("lform").addEventListener("submit",async e=>{e.preventDefault();
@@ -569,7 +737,7 @@ document.getElementById("lform").addEventListener("submit",async e=>{e.preventDe
   if(!r.ok){er.textContent=r.error==="pin"?"숫자 4자리가 달라요. 기억이 안 나면 선생님께 말해 주세요.":r.error==="name"?"이 반·번호는 다른 이름으로 등록돼 있어요. 반과 번호를 확인해 주세요.":"열지 못했어요: "+(r.error||"");return}
   ACC={cls,no,name,token:r.token};try{localStorage.setItem("mmAcc",JSON.stringify(ACC))}catch(x){}
   let loc=null;try{loc=JSON.parse(localStorage.getItem(lkey())||"null")}catch(x){}
-  const useLoc=loc?.me&&(!r.data||isFlag());S.me=merge(blank(),useLoc?loc.me:(r.data||{}));S.mode="me";lastOk="";
+  const useLoc=loc?.me&&(!r.data||isFlag());S.me=merge(blank(),useLoc?loc.me:(r.data||{}));link();S.mode="me";lastOk="";
   if(useLoc){dirty=true;push()}
   document.getElementById("login").classList.remove("on");document.getElementById("lform").reset();save();acct();render();
  }catch(x){er.textContent="인터넷 연결을 확인해 주세요."}
@@ -578,10 +746,11 @@ document.getElementById("lform").addEventListener("submit",async e=>{e.preventDe
 const start=data=>{
  let s=data&&data.me?data:null;
  if(!s){try{s=JSON.parse(localStorage.getItem(lkey())||"null")}catch(e){}}
- if(s){S.me=merge(blank(),s.me||{});if(s.mode)S.mode=s.mode;if(EX[s.who])S.who=s.who;if(s.ui)Object.assign(S.ui,s.ui,{reset:null})}
+ if(s){S.me=merge(blank(),s.me||{});if(s.mode)S.mode=s.mode;if(EX[s.who])S.who=s.who;if(s.ui)Object.assign(S.ui,s.ui,{reset:null,photo:null,coach:null,wk:mon0(TODAY()),day:TODAY(),ym:TODAY().slice(0,7)})}
+ link();
  acct();route();
  if(API_URL&&!ACC)showLogin();
- if(API_URL&&ACC){status("불러오는 중…");api({action:"load",token:ACC.token}).then(r=>{if(r.ok){if(isFlag()){dirty=true;push()}else if(r.data){S.me=merge(blank(),r.data);save();render(true)}status("불러옴 ✓","ok")}else if(r.error==="token")logout(true),showLogin()}).catch(()=>status("오프라인 · 폰에 저장된 내용","err"))}
+ if(API_URL&&ACC){status("불러오는 중…");api({action:"load",token:ACC.token}).then(r=>{if(r.ok){if(isFlag()){dirty=true;push()}else if(r.data){S.me=merge(blank(),r.data);link();save();render(true)}status("불러옴 ✓","ok")}else if(r.error==="token")logout(true),showLogin()}).catch(()=>status("오프라인 · 폰에 저장된 내용","err"))}
 };
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
