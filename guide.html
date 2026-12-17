@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>종이 플래너 작성 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:12mm}
+:root{--navy:#1d3c5a;--org:#f26b3a;--orgs:#ffe4d8;--soft:#eef3f8;--line:#c9d1dc;--mute:#5d6775}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e9ecf1;color:#18202b;font:14px/1.5 "Noto Sans KR",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{background:#fff;width:min(100%,210mm);margin:16px auto;padding:12mm 13mm;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:34px;color:var(--navy)}h1 span{color:var(--org)}
+.sub{color:var(--mute);margin:4px 0 12px}
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.key div{background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px}
+.key b{display:block;font-size:16px;color:#ffd2bf}
+.st{border:1.5px solid var(--navy);border-radius:12px;padding:10px 12px;margin-bottom:9px;break-inside:avoid}
+.st h2{font-size:21px;color:var(--navy);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st h2 em{font-style:normal;color:var(--org)}
+.st h2 small{font-family:"Noto Sans KR";font-size:12px;color:var(--mute);font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:6px}
+ul{margin:0;padding-left:18px}li{margin:1px 0}
+.ex{background:var(--soft);border-radius:8px;padding:7px 10px;font-size:13px}
+.ex p{margin:2px 0}
+.bad{color:var(--mute);text-decoration:line-through}
+.good{font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:4px}
+.tag.x{background:#ddd;color:#555}.tag.o{background:var(--org);color:#fff}
+.man{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:170px;font-size:10.5px;text-align:center;line-height:1.2;float:right;margin-left:8px}
+.man span{border:1px solid var(--line);padding:4px 2px;min-height:34px;display:grid;place-items:center}
+.man .c{background:var(--org);color:#fff;font-weight:700}.man .s{background:var(--orgs);font-weight:700}
+.rt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rt div{border-radius:10px;padding:10px;background:var(--orgs)}
+.rt b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:18px;color:var(--navy)}
+.foot{font-size:12px;color:var(--mute);margin-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qr{border:1.5px dashed var(--line);border-radius:10px;width:100px;height:100px;display:grid;place-items:center;text-align:center;font-size:11px;color:var(--mute);flex:none}
+.bar{display:flex;gap:8px;justify-content:center;padding:12px}
+.bar button{font:inherit;font-weight:700;border:0;background:var(--org);color:#fff;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+@media(max-width:640px){.cols,.key{grid-template-columns:minmax(0,1fr)}.rt{grid-template-columns:repeat(2,minmax(0,1fr))}.man{float:none;margin:6px 0}}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;width:auto;padding:0;break-after:page}.bar{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" onclick="print()">인쇄하기 (A4 2장)</button></div>
+
+<section class="page">
+ <h1>메이저맵 <span>플래너</span> 작성 가이드</h1>
+ <p class="sub">종이 플래너 옆에 끼워 두고 보세요. 온라인 플래너에서 써 본 것을 같은 페이지에 옮겨 적으면 돼요.</p>
+ <div class="key">
+  <div><b>시간 말고 양</b>‘수학 2시간’ ✕ → ‘수학 30문제’ ○</div>
+  <div><b>기억 말고 기록</b>오늘 무엇을 → 어디서 틀렸나 → 내일 어떻게 고칠까</div>
+  <div><b>평가 말고 패턴</b>잘했나 못했나가 아니라 ‘왜 자꾸 틀리는지’ 찾기</div>
+ </div>
+
+ <div class="st"><h2>1. <em>To-do List</em> <small>with Reward · 오늘 꼭 끝낼 일</small></h2>
+  <div class="cols"><ul>
+   <li><b>TASK</b>는 결과로: 끝이 보이게 쓰기</li>
+   <li><b>TO DO</b>는 행동만: 바로 손이 가는 일</li>
+   <li><b>REWARD</b>는 다 했을 때 받는 보상 (그냥 쉬는 시간 ✕)</li>
+  </ul><div class="ex">
+   <p><span class="tag x">✕</span><span class="bad">수학 공부하기</span></p>
+   <p><span class="tag o">○</span><span class="good">수학 3단원 끝내기 | 예제 12문제 풀기 | 15분 휴식</span></p>
+  </div></div></div>
+
+ <div class="st"><h2>2. <em>Mandalart</em> <small>목표 → 행동 64개</small></h2>
+  <div class="man"><span>국어 비문학</span><span class="s">수학 유형별 구멍</span><span>영어 단어 2회독</span><span>과학 개념+실험</span><span class="c">기말 평균 2등급</span><span>사회 서술형</span><span>수행평가</span><span class="s">생활 루틴</span><span>멘탈</span></div>
+  <ul>
+   <li><b>가운데</b>: 시험 날짜까지 이룰 최종 목표 1개</li>
+   <li><b>주변 8칸</b>: 목표를 받치는 중목표 (과목·생활·멘탈)</li>
+   <li><b>바깥 칸</b>: 멋있는 말 말고 ‘해야 할 행동’</li>
+   <li>처음엔 가운데 블록 + 바깥 블록 2개만 채워도 충분해요</li>
+  </ul>
+  <div class="ex" style="margin-top:6px;clear:both"><p><span class="tag x">✕</span><span class="bad">수학 열심히 하기</span> &nbsp; <span class="tag o">○</span><span class="good">기출 10개년 유형별 분류 · 매일 15문제 속도 훈련 · 오답 10개 복습</span></p></div></div>
+
+ <div class="st"><h2>3. <em>3 Month History</em> <small>DAY 1 ~ 100 색칠 기록</small></h2>
+  <div class="cols"><ul>
+   <li>오늘 한 일을 정해 둔 색으로 칠해 ‘증거’ 남기기</li>
+   <li>색 규칙은 4개까지, 한 번 정하면 바꾸지 않기</li>
+   <li>2~3주마다 보기: 비는 요일, 가장 긴 연속 기록</li>
+  </ul><div class="ex">
+   <p>파랑 = 영어 단어 30개 · 빨강 = 수학 공부 · 초록 = Daily 채움</p>
+   <p>“주말만 비네?” → 주말 오전 공부 블록을 Weekly에 넣기</p>
+  </div></div></div>
+
+ <div class="st"><h2>4. <em>Monthly Plan</em> <small>이번 달 목표 하나 + 31일 습관</small></h2>
+  <div class="cols"><ul>
+   <li>시험·수행평가 마감일을 먼저 달력에 적기</li>
+   <li>맨 아래 31칸: 이번 달 딱 하나의 습관 O / X</li>
+  </ul><div class="ex"><p>“조회 전 수학 20문제” · “순공 5시간” · “새벽 5시 기상”</p></div></div></div>
+</section>
+
+<section class="page">
+ <div class="st"><h2>5. <em>Weekly Plan</em> <small>Task 1~9 · 시간표 · Goals · Issues</small></h2>
+  <div class="cols"><ul>
+   <li><b>TASK 1~9</b>: 이번 주 과목별 할 일을 번호로 (R&E는 Task 7~9처럼 프로젝트 단위)</li>
+   <li><b>Input 06~16시</b>: 학교 시간, 짧은 복습·암기 끼워 넣기</li>
+   <li><b>Output 17~05시</b>: 순공 시간, 고난도·계산 과목 배치</li>
+   <li><b>Weekly Goals</b>: 반드시 이룰 성과 (‘열심히 하기’ 금지)</li>
+   <li><b>Issues</b>: 공부를 방해한 구체적인 오류 원인</li>
+  </ul><div class="ex">
+   <p><b>Goals</b> 확통 3단원 틀린 문제 50문제 재풀이 + 오답 정리 완료</p>
+   <p><b>Issues</b> 수학 계산 실수 반복 (원인: 피로 누적, 암산)</p>
+   <p><b>Issues</b> 밤 12시 이후 집중력 0 (원인: 스마트폰)</p>
+   <p><b>시간대</b> 06~09 암기 · 17~20 수학/과학 · 20~23 최고 몰입 · 23~01 마무리 복습</p>
+  </div></div></div>
+
+ <div class="st"><h2>6. <em>Daily Plan</em> <small>오늘 계획(P) vs 실제(A)</small></h2>
+  <div class="cols"><ul>
+   <li><b>D-</b>: 시험·마감까지 남은 날</li>
+   <li><b>GOAL</b>: 시간이 아니라 행동의 양 (30문제, 2지문…)</li>
+   <li><b>TIME TABLE</b>: 계획한 시간은 빗금, 실제로 집중한 시간은 칠하기 (한 칸 10분)</li>
+   <li><b>A − P</b> = 낭비된 시간 적기</li>
+   <li><b>REVIEW</b>: 반성문 말고 ‘어디서 틀렸고 내일 어떻게 고칠지’</li>
+  </ul><div class="ex">
+   <p><span class="tag x">✕</span><span class="bad">오늘 수학 열심히 함. 내일은 더 열심히!</span></p>
+   <p><span class="tag o">○</span><span class="good">조건부확률에서 ‘독립 사건 판단’ 또 틀림 → 내일 첫 블록에 같은 유형 5문제</span></p>
+   <p><span class="tag o">○</span><span class="good">20:30~21:10 폰 보다가 40분 날림 → 폰은 거실에</span></p>
+  </div></div></div>
+
+ <div class="st"><h2>과목별 <em>기록하는 단위</em></h2>
+  <div class="cols"><ul>
+   <li><b>수학</b>: ‘문제 시간’이 아니라 ‘오류 위치’ (치환적분 dx→du 변환 빠뜨림)</li>
+   <li><b>물리</b>: 벡터·조건·부호 (FBD에서 마찰력 누락)</li>
+  </ul><ul>
+   <li><b>화학</b>: 틀린 이유까지 (Kp→Kc 변환에서 log 처리 누락)</li>
+   <li><b>생명</b>: 그림 외우기 말고 오류 패턴 (염색체 번호 혼동)</li>
+  </ul></div></div>
+
+ <h2 style="font-size:22px;color:var(--navy);margin:12px 0 8px">이렇게 매일 · 매주 써요</h2>
+ <div class="rt">
+  <div><b>아침 5분</b>Daily의 D-, GOAL, TASK 쓰기</div>
+  <div><b>밤 5분</b>시간표 칠하기, A−P, REVIEW, History 색칠</div>
+  <div><b>일요일 밤</b>Issues 정리 → 다음 주 Task 1~9와 Goals</div>
+  <div><b>월말</b>31일 O/X 세기, History 패턴 보고 다음 달 목표</div>
+ </div>
+ <div class="foot">
+  <div style="flex:1 1 300px"><p style="margin:0">완벽한 계획보다 <b>오늘 10분</b>이 더 중요해요. 기록하는 학생은 성장해요.</p>
+  <p style="margin:4px 0 0">지우·민준 예시는 설명을 위해 지어낸 학생이에요.</p></div>
+  <div class="qr">온라인 플래너<br>QR 붙이는 곳</div>
+ </div>
+</section>
+</body>
+</html>
