@@ -103,7 +103,7 @@ function save_(r) {
 /* ---------- AI (Gemini) ----------
  * 프로젝트 설정(톱니바퀴) → 스크립트 속성 → 속성 추가
  *   GEMINI_API_KEY : Google AI Studio(aistudio.google.com)에서 만든 API 키
- *   GEMINI_MODEL   : (선택) 기본값 gemini-flash-latest
+ *   GEMINI_MODEL   : (선택) 먼저 쓸 모델. 바쁘면 다른 Flash 모델로 자동 전환
  *   AI_DAILY_LIMIT : (선택) 학생 1명당 하루 AI 사용 횟수, 기본 20
  */
 function ai_(r) {
@@ -120,6 +120,11 @@ function ai_(r) {
   const used = Number(cache.get(ck) || 0);
   if (used >= limit) return { ok: false, error: 'limit' };
   cache.put(ck, String(used + 1), 21600);
+  try { return ai2_(r, key, props); }
+  catch (e) { cache.put(ck, String(used), 21600); return { ok: false, error: String(e.message || e).slice(0, 300) }; }
+}
+
+function ai2_(r, key, props) {
 
   if (r.mode === 'photo') {
     if (!r.image || r.image.length > 4000000) return { ok: false, error: 'image' };
@@ -142,8 +147,11 @@ function ai_(r) {
       '너는 메이저맵 플래너를 쓰는 중고등학생의 학습 코치야. 학생 이름: ' + clean_(r.name, 20) + ', 만다라트 최종 목표: ' + clean_(r.mandal, 100),
       '코칭 원칙: 1) 시간이 아니라 행동의 양(문제 수, 지문 수)으로 보기 2) 잘했나 못했나가 아니라 반복되는 오류와 패턴 찾기',
       '3) 계획(P)과 실제(A)의 차이가 난 시간대와 이유 짚기 4) 다음에 바로 할 수 있는 구체적인 행동 3가지 제안.',
-      '아래 기록(JSON, 시간 단위는 분)을 보고 한국어로, 친근한 존댓말로, 600자 이내로 써. 첫 문장은 잘한 점 하나.',
-      '마지막에 "다음 제안" 아래 번호 3개. 기록이 거의 없으면 기록을 시작하는 방법을 알려 줘. 마크다운 기호(#, *)는 쓰지 마.',
+      DIARY_,
+      '아래 기록(JSON, 시간 단위는 분)을 보고 한국어로, 친근한 존댓말로, 650자 이내로 써. 첫 문장은 잘한 점 하나.',
+      '본문에서 기록에 가장 맞는 서울대생 다이어리 액션 1~2개를 "서울대생 다이어리 액션 7처럼"과 같이 번호와 함께 자연스럽게 연결해.',
+      '그다음 "다음 제안" 아래 번호 3개. 맨 끝에 "오늘의 질문:" 뒤에 스스로 답해 볼 질문 하나(위 질문 목록에서 상황에 맞게 고르기).',
+      '기록이 거의 없으면 액션 5·7을 바탕으로 기록을 시작하는 방법을 알려 줘. 마크다운 기호(#, *)는 쓰지 마.',
       JSON.stringify(r.ctx || {}).slice(0, 12000)
     ].join('\n');
     return { ok: true, text: gemini_(key, props, [{ text: prompt }], false) };
@@ -151,19 +159,43 @@ function ai_(r) {
   return { ok: false, error: 'mode' };
 }
 
+// 서울대생 100인의 시크릿 다이어리: 다이어리 액션 리스트(3단계 15개)와 스스로 묻는 질문
+const DIARY_ = [
+  '코칭할 때 참고할 "서울대생 다이어리 액션 리스트"(서울대생 100명의 다이어리에서 뽑은 공통 습관):',
+  '1단계 목표 설정과 동기부여: 1 열정과 설렘을 주는 장기 목표 세우기 / 2 성취감을 느낄 수 있는 단기 목표 세우기 / 3 명언과 자기 격려로 마인드 컨트롤 / 4 놀고 싶은 유혹은 위시 리스트로 적어 두고 이겨내기',
+  '2단계 계획과 성취도 측정: 5 변명할 수 없도록 학습량은 숫자로 계획 / 6 촘촘한 시간 계획으로 시간 낭비 줄이기 / 7 매일 일관된 목표 항목 만들기 / 8 실행 여부를 표시하고 못 한 것은 만회 계획 세우기 / 9 목표 성취도를 세분화해 기록(예: O, △, X 또는 %) / 10 순수 공부 시간을 측정하고 통계 내기',
+  '3단계 자기 분석과 학습 전략: 11 정말 최선을 다했는지 스스로 묻기 / 12 문제점과 약점을 발견하는 질문 / 13 잘한 점과 강점을 발견하는 질문 / 14 헷갈리는 내용과 질문은 수시로 메모 / 15 과목별 약점을 보완하는 구체적 학습 전략',
+  '스스로 묻는 질문 예: 어제보다 나아졌나? 오늘 정말 최선을 다했나? 이대로 하면 장기 목표에 닿을 수 있나? 성적을 가로막는 가장 큰 문제는? 집중이 떨어지는 이유는? 오늘 가장 잘한 점은? 새로 시도해서 좋았던 것은?'
+].join('\n');
+
+const MODELS_ = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+
+// 사용자가 몰려 503/429가 나면 잠깐 쉬고 다른 모델로 다시 시도 (최대 약 45초)
 function gemini_(key, props, parts, wantJson) {
-  const model = props.getProperty('GEMINI_MODEL') || 'gemini-flash-latest';
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-goog-api-key': key },
-    payload: JSON.stringify({
-      contents: [{ role: 'user', parts: parts }],
-      generationConfig: Object.assign({ temperature: 0.3 }, wantJson ? { responseMimeType: 'application/json' } : {})
-    })
-  });
-  if (res.getResponseCode() !== 200) throw new Error('AI ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
-  const j = JSON.parse(res.getContentText());
-  return (j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(p => p.text || '').join('')) || '';
+  const first = props.getProperty('GEMINI_MODEL');
+  const list = (first ? [first] : []).concat(MODELS_.filter(m => m !== first));
+  const t0 = Date.now();
+  let last = '';
+  for (let i = 0; i < list.length * 2 && Date.now() - t0 < 45000; i++) {
+    const model = list[i % list.length];
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({
+        contents: [{ role: 'user', parts: parts }],
+        generationConfig: Object.assign({ temperature: 0.3 }, wantJson ? { responseMimeType: 'application/json' } : {})
+      })
+    });
+    const code = res.getResponseCode();
+    if (code === 200) {
+      const j = JSON.parse(res.getContentText());
+      return (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts.map(p => p.text || '').join('')) || '';
+    }
+    last = 'AI ' + code + ' (' + model + '): ' + res.getContentText().slice(0, 160);
+    if (code === 400 || code === 401 || code === 403) break;   // 키 문제는 다시 해도 같음
+    Utilities.sleep(800 + i * 700);
+  }
+  throw new Error(last || 'AI timeout');
 }
 
 /** AI 연결 확인: 편집기에서 testAI 선택 → ▶ 실행 → 실행 로그에 답이 나오면 성공 */

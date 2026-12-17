@@ -75,7 +75,7 @@ td input{border:0}
 .mc.s{background:var(--orgs);font-weight:700}
 .mc.m{background:var(--org);color:#fff;font-weight:700}
 .medit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:520px;margin:16px auto 0}
-.medit textarea{min-height:84px;font-size:15px;text-align:center;padding:8px 4px;border-radius:8px;resize:none}
+.medit textarea{min-height:84px;font-size:16px;text-align:center;padding:8px 4px;border-radius:8px;resize:none}
 .medit .s textarea{background:var(--orgs);font-weight:700}
 .medit .m textarea{background:var(--org);color:#fff;font-weight:700}
 .medit .m textarea::placeholder{color:#fff}
@@ -350,7 +350,9 @@ const KEY="mmPlanner1";
 let ACC=null; /* {cls,no,name,token} */
 try{ACC=JSON.parse(localStorage.getItem("mmAcc")||"null")}catch(e){}
 const lkey=()=>ACC?KEY+":"+ACC.cls+"-"+ACC.no:KEY;
-const api=async body=>{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()};
+const api=async(body,ms=30000)=>{const ac=typeof AbortController!=="undefined"?new AbortController():null;const t=ac&&setTimeout(()=>ac.abort(),ms);try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ac?ac.signal:undefined});return await r.json()}finally{t&&clearTimeout(t)}};
+const aiErr=(r,fb)=>r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요. 내일 다시 해 보세요.":/ 50[03]| 429/.test(r.error||"")?"지금 AI를 쓰는 사람이 많아요. 1분 뒤 다시 눌러 주세요.":fb;
+const netErr=e=>e&&e.name==="AbortError"?"AI 응답이 너무 오래 걸려요. 잠시 뒤 다시 눌러 주세요.":"인터넷 연결을 확인해 주세요.";
 let tmr=null,dirty=false,lastOk="";
 const status=(t,c="")=>{const e=document.getElementById("st");if(e){e.textContent=t;e.className="pill "+c}};
 const summary=()=>{const m=S.me;return{mandal:m.man.main,month:m.mons?.[TODAY().slice(0,7)]?.goal||"",week:m.wks?.[mon0(TODAY())]?.goals||"",today:m.dys?.[TODAY()]?.goal||"",pct:Math.round(["todo","man","his","mon","wk","dy"].reduce((a,k)=>a+Math.min(1,fillCount[k](m)),0)/6*100)}};
@@ -414,7 +416,7 @@ const D=()=>ed()?S.me:EXD[S.who];
 const PH=()=>EXD[S.who];
 const ro=()=>ed()?"":" readonly";
 const get=(o,p)=>p.split(".").reduce((a,k)=>a?.[k],o);
-const set=(o,p,v)=>{const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks.at(-1)]=v};
+const set=(o,p,v)=>{const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v};
 const inp=(p,ph,cls="")=>`<input id="f-${p.replace(/\./g,"-")}" data-k="${p}" class="${cls}" value="${esc(get(D(),p))}" placeholder="${esc(ed()?ph:"")}"${ro()} autocomplete="off">`;
 const cta=(p,ph)=>`<textarea class="cta" rows="1" id="f-${p.replace(/\./g,"-")}" data-k="${p}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
 const ta=(p,ph,rows=3)=>`<textarea id="f-${p.replace(/\./g,"-")}" data-k="${p}" rows="${rows}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
@@ -584,9 +586,9 @@ function photoBox(){if(!API_URL||!ACC)return"";const p=S.ui.photo;
  return`<div class="ph"><div class="tools" style="margin:0"><button class="btn o" data-act="photo">종이 플래너 사진으로 채우기</button><span class="note" style="margin:0">Daily 페이지를 찍으면 AI가 읽어서 이 날짜에 넣어 줘요</span></div><input type="file" id="photo" accept="image/*" hidden>${body}</div>`}
 async function readPhoto(el){const f=el.files?.[0];el.value="";if(!f)return;S.ui.photo={state:"loading"};render(true);
  try{const b64=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.82).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(f)});
-  const r=await api({action:"ai",mode:"photo",token:ACC.token,image:b64});
-  S.ui.photo=r.ok?{state:"ok",data:r.data||{}}:{state:"err",msg:r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요.":"사진을 읽지 못했어요. 밝은 곳에서 페이지 전체가 나오게 다시 찍어 주세요."}}
- catch(e){S.ui.photo={state:"err",msg:"인터넷 연결을 확인해 주세요."}}
+  const r=await api({action:"ai",mode:"photo",token:ACC.token,image:b64},75000);
+  S.ui.photo=r.ok?{state:"ok",data:r.data||{}}:{state:"err",msg:aiErr(r,"사진을 읽지 못했어요. 밝은 곳에서 페이지 전체가 나오게 다시 찍어 주세요.")}}
+ catch(e){S.ui.photo={state:"err",msg:netErr(e)}}
  render(true)}
 function applyPhoto(){const x=S.ui.photo?.data;if(!x||!ed())return;const y=S.me.dy;
  if(x.dday&&!y.dd)y.dd=String(x.dday);
@@ -650,19 +652,19 @@ function vAn(){const ex=!ed();const days=ex?exDays(S.who):S.me.dys;const ar=S.ui
   ctx={range:"month",ym,A,studied,best,subjects:subj(rows).map(([k,v])=>({subject:k,done:v.d,total:v.t}))}}
  S.ui.ctx=ctx;
  const c=S.ui.coach;const canAI=!ex&&API_URL&&ACC;
- const coachBox=ex?`<div class="ai"><span class="lbl">AI 코치 분석 · 예시</span>${esc(EX_COACH[S.who])}</div>`:canAI?`<div class="tools"><button class="btn o" data-act="coach">AI 코치에게 ${ar==="dy"?"오늘":ar==="wk"?"이번 주":"이번 달"} 분석 받기</button></div>${c?`<div class="ai"><span class="lbl">AI 코치 분석</span>${c.state==="loading"?"분석하는 중이에요… (10초 정도)":esc(c.text)}</div>`:""}`:"";
+ const coachBox=ex?`<div class="ai"><span class="lbl">AI 코치 분석 · 예시</span>${esc(EX_COACH[S.who])}</div>`:canAI?`<div class="tools"><button class="btn o" data-act="coach">AI 코치에게 ${ar==="dy"?"오늘":ar==="wk"?"이번 주":"이번 달"} 분석 받기</button></div>${c?`<div class="ai"><span class="lbl">AI 코치 분석</span>${c.state==="loading"?"분석하는 중이에요… (10~40초)":esc(c.text)}</div>`:""}`:"";
  return`<div class="head"><h2><em>공부</em> 분석</h2>${seg}</div>
  <div class="sheet">${body}
  ${ins.length?`<div class="lbl" style="margin-top:16px">이렇게 해 보세요</div><ul class="ins">${ins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
  ${coachBox}
  ${ex?`<p class="note">예시 학생의 최근 6주 기록을 지어내서 보여 주는 화면이에요. 직접 쓰기에서는 내 Daily 기록으로 그려져요.</p>`:`<p class="note">Daily의 TASK(과목)·완료 체크·시간표(P/A)로 계산해요.</p>`}
  </div>`}
-const EX_COACH={jiwoo:"이번 주 수학을 가장 많이 계획했는데 완료율도 높아서 좋아요. 다만 계획보다 실제 시간이 매일 30~50분씩 비어요. Review를 보면 21시 전후에 폰 때문에 끊기는 일이 반복돼요.\n다음 주 제안\n1) 21시 블록 시작 전에 폰을 거실에 두기 (Weekly Issues에 적기)\n2) 조건부확률 '독립 사건 판단' 오류가 두 번 나왔어요 → Task 1에 같은 유형 5문제 먼저\n3) 과학 실험 순서도가 계속 밀려요 → 아침 6:30 블록으로 고정",
- minjun:"수학·물리 할 일은 꾸준히 끝내고 있어요. 계획 대비 실제 시간이 하루 평균 20~40분 적은데, 대부분 22시 이후 고난도 블록이에요.\n다음 주 제안\n1) 치환적분 dx→du 변환 누락이 반복돼요 → 풀이마다 변환 줄을 따로 쓰는 규칙\n2) 물리 충돌 문제 계 설정에서 막힘 → 아침 첫 블록에 FBD 먼저 연습 3문제\n3) R&E는 토요일 3시간 블록이 잘 지켜지고 있어요. 그대로 유지하세요."};
+const EX_COACH={jiwoo:"이번 주 수학을 가장 많이 계획했는데 완료율도 높아서 좋아요. 다만 계획보다 실제 시간이 매일 30~50분씩 비어요. Review를 보면 21시 전후에 폰 때문에 끊기는 일이 반복돼요. 서울대생 다이어리 액션 8처럼 못 한 칸은 표시하고 주말 만회 계획을 같이 적어 보세요.\n다음 주 제안\n1) 21시 블록 시작 전에 폰을 거실에 두기 (Weekly Issues에 적기)\n2) 조건부확률 '독립 사건 판단' 오류가 두 번 나왔어요 → Task 1에 같은 유형 5문제 먼저\n3) 과학 실험 순서도가 계속 밀려요 → 아침 6:30 블록으로 고정\n오늘의 질문: 이대로 하면 이번 기말 목표에 닿을 수 있을까요?",
+ minjun:"수학·물리 할 일은 꾸준히 끝내고 있어요. 계획 대비 실제 시간이 하루 평균 20~40분 적은데, 대부분 22시 이후 고난도 블록이에요. 서울대생 다이어리 액션 5처럼 '물리 3시간' 대신 '충돌 문제 12개'로 숫자 계획을 세우면 빈 시간이 바로 보여요.\n다음 주 제안\n1) 치환적분 dx→du 변환 누락이 반복돼요 → 풀이마다 변환 줄을 따로 쓰는 규칙\n2) 물리 충돌 문제 계 설정에서 막힘 → 아침 첫 블록에 FBD 먼저 연습 3문제\n3) R&E는 토요일 3시간 블록이 잘 지켜지고 있어요. 그대로 유지하세요.\n오늘의 질문: 집중이 떨어지는 22시 이후, 그 이유는 무엇일까요?"};
 async function coach(){if(!API_URL||!ACC)return;S.ui.coach={state:"loading"};render(true);
- try{const r=await api({action:"ai",mode:"coach",token:ACC.token,ctx:S.ui.ctx,mandal:S.me.man.main,name:ACC.name});
-  S.ui.coach={state:r.ok?"ok":"err",text:r.ok?r.text:r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요. 내일 다시 해 보세요.":"분석하지 못했어요. 잠시 뒤 다시 눌러 주세요."}}
- catch(e){S.ui.coach={state:"err",text:"인터넷 연결을 확인해 주세요."}}
+ try{const r=await api({action:"ai",mode:"coach",token:ACC.token,ctx:S.ui.ctx,mandal:S.me.man.main,name:ACC.name},75000);
+  S.ui.coach={state:r.ok?"ok":"err",text:r.ok?r.text:aiErr(r,"분석하지 못했어요. 잠시 뒤 다시 눌러 주세요.")}}
+ catch(e){S.ui.coach={state:"err",text:netErr(e)}}
  render(true)}
 
 const VIEWS={start:vStart,todo:vTodo,man:vMan,his:vHis,mon:vMon,wk:vWk,dy:vDy,an:vAn};
