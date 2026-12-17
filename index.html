@@ -727,7 +727,9 @@ function acct(){const e=document.getElementById("acct");
  document.getElementById("ftxt").textContent=API_URL?"쓴 내용은 선생님의 구글시트에 저장돼요. 이름·숫자 4자리를 기억해 두세요.":"쓴 내용은 이 휴대폰(브라우저)에만 저장돼요.";
  if(!API_URL){e.innerHTML="";return}
  e.innerHTML=ACC?`<span><b>${esc(ACC.cls)}반 ${esc(ACC.no)}번 ${esc(ACC.name)}</b></span><span id="st" class="pill${lastOk?" ok":""}">${lastOk?"저장됨 ✓ "+lastOk:"불러옴"}</span><button type="button" id="lout">나가기</button>`:`<button type="button" id="lin">내 플래너 열기</button>`}
-function showLogin(){document.getElementById("login").classList.add("on");document.getElementById("lerr").textContent="";setTimeout(()=>document.getElementById("lcls").focus(),50)}
+const QS=new URLSearchParams(location.search),PRE_CLS=QS.has("test")?"테스트":(QS.get("cls")||"").slice(0,10);
+function showLogin(){document.getElementById("login").classList.add("on");document.getElementById("lerr").textContent="";const c=document.getElementById("lcls");if(PRE_CLS&&!c.value)c.value=PRE_CLS;setTimeout(()=>(PRE_CLS?document.getElementById("lno"):c).focus(),50)}
+if(PRE_CLS&&API_URL&&!ACC)setTimeout(showLogin,300);
 function logout(silent){if(!silent&&dirty)push();ACC=null;try{localStorage.removeItem("mmAcc")}catch(e){}S.me=blank();link();S.mode="ex";acct();render();if(!silent)showLogin()}
 document.getElementById("acct").addEventListener("click",e=>{if(e.target.id==="lout")logout();if(e.target.id==="lin")showLogin()});
 document.getElementById("lskip").addEventListener("click",()=>{document.getElementById("login").classList.remove("on");S.mode="ex";render()});
