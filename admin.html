@@ -20,7 +20,7 @@ main{max-width:1400px;margin:0 auto;padding:16px clamp(12px,2.5vw,28px) 40px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .bar select,.bar input[type=search]{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-size:16px}
 .bar label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,48%);gap:16px;align-items:start}
 .list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit}
 .row:first-child{border-top:0}.row:hover{background:#f8fafc}.row[aria-pressed=true]{background:var(--orgs)}
@@ -39,7 +39,7 @@ main{max-width:1400px;margin:0 auto;padding:16px clamp(12px,2.5vw,28px) 40px}
 .goals{font-size:13px;margin:0 0 10px;padding:0;list-style:none}.goals li{padding:4px 0;border-top:1px dashed var(--line)}.goals b{color:var(--mute);font-weight:700;margin-right:6px}
 .vt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vt button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:700}
 .vt button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
-iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
+iframe{width:100%;height:max(640px,calc(100vh - 90px));border:1px solid var(--line);border-radius:14px;background:#fff}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 #gate{max-width:420px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
 #gate h2{font:400 26px "Black Han Sans";margin:0 0 6px;color:var(--navy)}
@@ -47,6 +47,10 @@ iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:14px;b
 #gate button{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--org);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
 .err{color:#c0392b;font-size:14px;min-height:20px;margin-top:8px}
 .note{font-size:12.5px;color:var(--mute)}
+.bigb{display:flex;justify-content:flex-end;margin:0 0 8px}.bigb button{font:700 14px/1 inherit;padding:10px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+body.big{overflow:hidden}body.big .side{position:fixed;inset:10px;z-index:50;max-height:none;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+body.big #sh .stats,body.big #sh .tabs,body.big #sh .goals,body.big #sh .note{display:none}body.big #sh h2{display:inline-block;margin-right:10px}
+body.big iframe{height:calc(100vh - 170px)}body.big::after{content:"";position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:640px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.row,.hd{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.c3,.c4{display:none}}
 </style></head><body>
@@ -106,13 +110,15 @@ function side(keep){const s=DATA.find(x=>x.row===SEL);if(!s){$("side").innerHTML
  <ul class="goals"><li><b>만다라트</b>${esc(s.mandal)||"-"}</li><li><b>이번 달</b>${esc(s.month)||"-"}</li><li><b>이번 주</b>${esc(s.week)||"-"}</li><li><b>오늘</b>${esc(s.today)||"-"}</li></ul>
  <div class="vt" id="vt">${["todo","man","his","mon","wk","dy","an"].map(k=>`<button type="button" data-t="${k}" aria-pressed="${VTAB===k}">${TABN[k]}</button>`).join("")}</div>`;
  if(keep&&$("pv")){$("sh").innerHTML=head;post();return}
- sig="";$("side").innerHTML=`<div id="sh">${head}</div><iframe id="pv" title="학생 플래너 화면" src="index.html?view#${VTAB}"></iframe><p class="note">학생 화면은 보기 전용이에요. 여기서는 고쳐지지 않아요.</p>`;frameReady=false}
+ sig="";$("side").innerHTML=`<div id="sh">${head}</div><div class="bigb"><button type="button" id="bg">${document.body.classList.contains("big")?"작게 보기 ✕":"⛶ 크게 보기"}</button></div><iframe id="pv" title="학생 플래너 화면" src="index.html?view#${VTAB}"></iframe><p class="note">학생 화면은 보기 전용이에요. 여기서는 고쳐지지 않아요.</p>`;frameReady=false}
 function post(force){const f=$("pv"),s=DATA.find(x=>x.row===SEL);if(!f||!s||!frameReady)return;const g=SEL+VTAB+JSON.stringify(s.data);if(!force&&g===sig)return;sig=g;f.contentWindow.postMessage({type:"mmView",data:s.data||{},tab:VTAB},location.origin)}
 addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="mmReady"){frameReady=true;post(true)}});
 $("list").addEventListener("click",e=>{const b=e.target.closest(".row");if(!b)return;SEL=+b.dataset.r;draw();side(false);if(innerWidth<=1000)$("side").scrollIntoView({behavior:"smooth"})});
-$("side").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;VTAB=b.dataset.t;document.querySelectorAll("#vt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===VTAB));post()});
+function big(on){document.body.classList.toggle("big",on);const b=$("bg");if(b)b.textContent=on?"작게 보기 ✕":"⛶ 크게 보기"}
+addEventListener("keydown",e=>{if(e.key==="Escape")big(false)});
+$("side").addEventListener("click",e=>{if(e.target.id==="bg"){big(!document.body.classList.contains("big"));return}const b=e.target.closest("[data-t]");if(!b)return;VTAB=b.dataset.t;document.querySelectorAll("#vt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===VTAB));post()});
 ["fc","fs","ft"].forEach(i=>$(i).addEventListener("change",draw));$("fq").addEventListener("input",draw);
-$("hb").addEventListener("click",e=>{if(e.target.id==="rf")load();if(e.target.id==="lo"){clearInterval(timer);gate("")}});
+$("hb").addEventListener("click",e=>{if(e.target.id==="rf")load();if(e.target.id==="lo"){big(false);clearInterval(timer);gate("")}});
 $("gf").addEventListener("submit",e=>{e.preventDefault();KEY=$("gk").value.trim();if(!KEY)return;$("ge").textContent="확인 중…";sessionStorage.setItem("mmAdmin",KEY);$("gk").value="";load().then(()=>{if(KEY){clearInterval(timer);timer=setInterval(()=>load(true),60000)}})});
 KEY=sessionStorage.getItem("mmAdmin")||"";if(KEY){load();timer=setInterval(()=>load(true),60000)}
 }
