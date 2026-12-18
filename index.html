@@ -177,7 +177,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 30px}
 .dstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;margin-bottom:10px}
 .dchip{flex:none;width:56px;min-height:64px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;scroll-snap-align:center;line-height:1.15;padding:4px 0}
 .dchip small{font-size:12px;color:var(--mute)}.dchip b{font-size:18px}
-.dchip.wk small{color:var(--org)}
+.dchip.we small{color:var(--org)}
 .dchip.today{border:2px solid var(--navy)}
 .dchip[aria-pressed=true]{background:var(--navyf);color:#fff;border-color:var(--navyf)}.dchip[aria-pressed=true] small{color:#cfe0f0}
 .dchip i{width:7px;height:7px;border-radius:50%;background:transparent}.dchip i.on{background:var(--org)}
@@ -574,7 +574,7 @@ function wkNav(){const k=S.ui.wk,cur=mon0(TODAY());const prev=S.me.wks[addD(k,-7
 function dfilled(o){return!!o&&(o.goal||o.rev||o.rows.some(r=>r.t)||o.tt.some(Boolean))}
 function dStrip(){const t=TODAY();const ks=Array.from({length:36},(_,i)=>addD(t,i-28));
  setTimeout(()=>{const c=document.querySelector('.dchip[aria-pressed=true]'),p=c?.parentElement;if(c&&p)p.scrollLeft=c.offsetLeft-p.clientWidth/2+c.offsetWidth/2},0);
- return`<div class="dstrip" aria-label="날짜 고르기">${ks.map(k=>{const d=pk(k),w=d.getDay();return`<button class="dchip${k===t?" today":""}${w===0||w===6?" wk":""}" data-act="dnav" data-v="${k}" aria-pressed="${k===S.ui.day}"><small>${d.getDate()===1||k===ks[0]?d.getMonth()+1+"월 ":""}${WD[w]}</small><b>${d.getDate()}</b><i class="${dfilled(S.me.dys[k])?"on":""}"></i></button>`}).join("")}</div>`}
+ return`<div class="dstrip" aria-label="날짜 고르기">${ks.map(k=>{const d=pk(k),w=d.getDay();return`<button class="dchip${k===t?" today":""}${w===0||w===6?" we":""}" data-act="dnav" data-v="${k}" aria-pressed="${k===S.ui.day}"><small>${d.getDate()===1||k===ks[0]?d.getMonth()+1+"월 ":""}${WD[w]}</small><b>${d.getDate()}</b><i class="${dfilled(S.me.dys[k])?"on":""}"></i></button>`}).join("")}</div>`}
 function photoBox(){if(!API_URL||!ACC)return"";const p=S.ui.photo;
  let body="";
  if(p?.state==="loading")body=`<p style="margin:6px 0 0">사진을 읽는 중이에요… (10~20초)</p>`;
