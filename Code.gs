@@ -66,6 +66,7 @@ function login_(r) {
     line[C['PIN'] - 1] = hash; line[C['토큰'] - 1] = token;
     line[C['첫 접속'] - 1] = new Date(); line[C['마지막 활동'] - 1] = new Date(); line[C['접속 횟수'] - 1] = 1;
     sh.appendRow(line);
+    sh.getRange(sh.getLastRow(), 1, 1, 2).setNumberFormat('@').setValues([[cls, no]]);   // 반 '1-1'이 날짜로 바뀌지 않게
     return { ok: true, token: token, data: null, isNew: true };
   }
 
@@ -156,10 +157,11 @@ function admin_(r) {
   const n = sh.getLastRow();
   if (n < 2) return { ok: true, students: [], now: new Date().toISOString() };
   const vals = sh.getRange(2, 1, n - 1, HEAD.length).getValues();
+  const shown = sh.getRange(2, 1, n - 1, 2).getDisplayValues();   // 반·번호는 보이는 글자 그대로
   const iso = v => v instanceof Date ? v.toISOString() : (v ? String(v) : '');
-  const students = vals.filter(v => v[C['반'] - 1] !== '').map((v, i) => ({
+  const students = vals.map((v, i) => [v, i]).filter(([v]) => v[C['반'] - 1] !== '').map(([v, i]) => ({
     row: i + 2,
-    cls: String(v[C['반'] - 1]), no: String(v[C['번호'] - 1]), name: String(v[C['이름'] - 1]),
+    cls: shown[i][0], no: shown[i][1], name: String(v[C['이름'] - 1]),
     first: iso(v[C['첫 접속'] - 1]), last: iso(v[C['마지막 활동'] - 1] || v[C['마지막 저장'] - 1]),
     logins: Number(v[C['접속 횟수'] - 1]) || 0, saves: Number(v[C['저장 횟수'] - 1]) || 0,
     minutes: Number(v[C['사용 시간(분)'] - 1]) || 0, tabs: parse_(v[C['탭별 사용(분)'] - 1]) || {},
@@ -304,7 +306,7 @@ function sheet_() {
 function findRow_(sh, col1, val1, col2, val2) {
   const n = sh.getLastRow();
   if (n < 2) return 0;
-  const vals = sh.getRange(2, 1, n - 1, HEAD.length).getValues();
+  const vals = sh.getRange(2, 1, n - 1, HEAD.length).getDisplayValues();   // 날짜로 바뀐 반('1-1')도 보이는 그대로 비교
   for (let i = 0; i < vals.length; i++) {
     if (String(vals[i][col1 - 1]).trim() === String(val1) &&
         (!col2 || String(vals[i][col2 - 1]).trim() === String(val2))) return i + 2;
