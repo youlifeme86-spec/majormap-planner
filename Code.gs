@@ -10,13 +10,16 @@
  *
  * 코드를 고친 뒤에는 꼭  배포 → 배포 관리 → 연필 → 버전: 새 버전 → 배포  를 해야 반영돼요.
  *
+ * 관리자 페이지(admin.html): 프로젝트 설정 → 스크립트 속성에 ADMIN_KEY(선생님 비밀번호)를 넣으면 열려요.
+ *
  * 학생이 숫자 4자리를 잊어버리면: 시트에서 그 학생의 "PIN" 칸을 지우세요.
  * 다음에 들어올 때 새로 입력한 숫자가 새 PIN이 됩니다.
  */
 
 const SHEET = '학생';
 const HEAD = ['반', '번호', '이름', 'PIN', '토큰', '마지막 저장', '작성 정도(%)',
-              '만다라트 최종 목표', '이번 달 목표', '이번 주 Goals', '오늘 Goal', 'data'];
+              '만다라트 최종 목표', '이번 달 목표', '이번 주 Goals', '오늘 Goal', 'data',
+              '첫 접속', '마지막 활동', '접속 횟수', '저장 횟수', '사용 시간(분)', '탭별 사용(분)', 'AI 사용'];
 const C = Object.fromEntries(HEAD.map((h, i) => [h, i + 1]));   // 열 번호
 
 function doGet() {
@@ -35,6 +38,8 @@ function doPost(e) {
     if (req.action === 'login') return json_(login_(req));
     if (req.action === 'load')  return json_(load_(req));
     if (req.action === 'save')  return json_(save_(req));
+    if (req.action === 'ping')  return json_(ping_(req));
+    if (req.action === 'admin') return json_(admin_(req));
     return json_({ ok: false, error: 'action' });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -59,6 +64,7 @@ function login_(r) {
     const line = HEAD.map(() => '');
     line[C['반'] - 1] = cls; line[C['번호'] - 1] = no; line[C['이름'] - 1] = name;
     line[C['PIN'] - 1] = hash; line[C['토큰'] - 1] = token;
+    line[C['첫 접속'] - 1] = new Date(); line[C['마지막 활동'] - 1] = new Date(); line[C['접속 횟수'] - 1] = 1;
     sh.appendRow(line);
     return { ok: true, token: token, data: null, isNew: true };
   }
@@ -71,6 +77,9 @@ function login_(r) {
 
   const token = Utilities.getUuid();                         // 로그인할 때마다 새 토큰
   sh.getRange(row, C['토큰']).setValue(token);
+  bump_(sh, row, '접속 횟수');
+  if (!v[C['첫 접속'] - 1]) sh.getRange(row, C['첫 접속']).setValue(new Date());
+  touch_(sh, row, '');
   return { ok: true, token: token, data: parse_(v[C['data'] - 1]) };
 }
 
@@ -97,7 +106,69 @@ function save_(r) {
   set('이번 달 목표', clean_(s.month, 200));
   set('이번 주 Goals', clean_(s.week, 300));
   set('오늘 Goal', clean_(s.today, 300));
+  bump_(sh, row, '저장 횟수');
+  touch_(sh, row, clean_(r.tab, 10));
   return { ok: true };
+}
+
+/* ---------- 사용 기록 ---------- */
+// 앱이 열려 있는 동안 1분마다 ping. 직전 활동과 3분 안이면 그 시간을 사용 시간에 더해요.
+function ping_(r) {
+  const sh = sheet_();
+  const row = findRow_(sh, C['토큰'], String(r.token || ''));
+  if (!row || !r.token) return { ok: false, error: 'token' };
+  touch_(sh, row, clean_(r.tab, 10));
+  return { ok: true };
+}
+
+function touch_(sh, row, tab) {
+  const now = new Date();
+  const last = sh.getRange(row, C['마지막 활동']).getValue();
+  const gap = last instanceof Date ? (now - last) / 60000 : 99;
+  if (gap > 0 && gap <= 3) {
+    const add = Math.round(gap * 10) / 10;
+    const cur = Number(sh.getRange(row, C['사용 시간(분)']).getValue()) || 0;
+    sh.getRange(row, C['사용 시간(분)']).setValue(Math.round((cur + add) * 10) / 10);
+    if (tab) {
+      const map = parse_(sh.getRange(row, C['탭별 사용(분)']).getValue()) || {};
+      map[tab] = Math.round(((map[tab] || 0) + add) * 10) / 10;
+      sh.getRange(row, C['탭별 사용(분)']).setValue(JSON.stringify(map));
+    }
+  }
+  sh.getRange(row, C['마지막 활동']).setValue(now);
+}
+
+function bump_(sh, row, h) {
+  const r = sh.getRange(row, C[h]);
+  r.setValue((Number(r.getValue()) || 0) + 1);
+}
+
+/* ---------- 관리자 ---------- */
+function admin_(r) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('ADMIN_KEY');
+  if (!key) return { ok: false, error: 'nokey' };
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('adminFail') || 0);
+  if (fails >= 8) return { ok: false, error: 'locked' };
+  if (String(r.key || '') !== key) { cache.put('adminFail', String(fails + 1), 600); return { ok: false, error: 'key' }; }
+  const sh = sheet_();
+  const n = sh.getLastRow();
+  if (n < 2) return { ok: true, students: [], now: new Date().toISOString() };
+  const vals = sh.getRange(2, 1, n - 1, HEAD.length).getValues();
+  const iso = v => v instanceof Date ? v.toISOString() : (v ? String(v) : '');
+  const students = vals.filter(v => v[C['반'] - 1] !== '').map((v, i) => ({
+    row: i + 2,
+    cls: String(v[C['반'] - 1]), no: String(v[C['번호'] - 1]), name: String(v[C['이름'] - 1]),
+    first: iso(v[C['첫 접속'] - 1]), last: iso(v[C['마지막 활동'] - 1] || v[C['마지막 저장'] - 1]),
+    logins: Number(v[C['접속 횟수'] - 1]) || 0, saves: Number(v[C['저장 횟수'] - 1]) || 0,
+    minutes: Number(v[C['사용 시간(분)'] - 1]) || 0, tabs: parse_(v[C['탭별 사용(분)'] - 1]) || {},
+    ai: Number(v[C['AI 사용'] - 1]) || 0, pct: Number(v[C['작성 정도(%)'] - 1]) || 0,
+    mandal: String(v[C['만다라트 최종 목표'] - 1]), month: String(v[C['이번 달 목표'] - 1]),
+    week: String(v[C['이번 주 Goals'] - 1]), today: String(v[C['오늘 Goal'] - 1]),
+    data: parse_(v[C['data'] - 1])
+  }));
+  return { ok: true, students: students, now: new Date().toISOString() };
 }
 
 /* ---------- AI (Gemini) ----------
@@ -120,7 +191,11 @@ function ai_(r) {
   const used = Number(cache.get(ck) || 0);
   if (used >= limit) return { ok: false, error: 'limit' };
   cache.put(ck, String(used + 1), 21600);
-  try { return ai2_(r, key, props); }
+  try {
+    const out = ai2_(r, key, props);
+    if (out.ok) { const lock = LockService.getScriptLock(); if (lock.tryLock(5000)) { try { bump_(sh, row, 'AI 사용'); } finally { lock.releaseLock(); } } }
+    return out;
+  }
   catch (e) { cache.put(ck, String(used), 21600); return { ok: false, error: String(e.message || e).slice(0, 300) }; }
 }
 
@@ -217,6 +292,11 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#1d3c5a').setFontColor('#ffffff');
     sh.hideColumns(C['PIN'], 2);   // PIN, 토큰 숨기기
     sh.setColumnWidth(C['data'], 80);
+  }
+  const have = sh.getLastColumn();
+  if (have < HEAD.length) {                          // 예전 시트에 새 열 이름 붙이기
+    sh.getRange(1, have + 1, 1, HEAD.length - have).setValues([HEAD.slice(have)])
+      .setFontWeight('bold').setBackground('#1d3c5a').setFontColor('#ffffff');
   }
   return sh;
 }

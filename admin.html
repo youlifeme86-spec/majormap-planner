@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>플래너 관리자</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1d3c5a;--org:#e8692c;--orgs:#ffe4d8;--bg:#f4f6f9;--ink:#18202b;--mute:#5d6775;--line:#dde3ea;--ok:#1f9d63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px clamp(14px,3vw,32px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font:400 28px/1.1 "Black Han Sans",sans-serif;margin:0}h1 b{color:var(--org);font-weight:400}
+.hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;opacity:.9}
+button,select,input{font:inherit}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid #ffffff66;background:none;color:#fff;font-weight:700;cursor:pointer}
+.btn.o{background:var(--org);border-color:var(--org)}
+main{max-width:1400px;margin:0 auto;padding:16px clamp(12px,2.5vw,28px) 40px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:400 30px/1.1 "Black Han Sans";color:var(--navy)}.kpi span{font-size:13px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar select,.bar input[type=search]{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-size:16px}
+.bar label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit}
+.row:first-child{border-top:0}.row:hover{background:#f8fafc}.row[aria-pressed=true]{background:var(--orgs)}
+.row:focus-visible{outline:3px solid var(--org);outline-offset:-3px}
+.nm b{font-size:16px}.nm small{display:block;color:var(--mute);font-size:12.5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c5ccd6;margin-right:6px;vertical-align:middle}.dot.on{background:var(--ok)}
+.mt{font-size:13px;color:var(--mute)}.mt b{color:var(--ink);font-size:15px}
+.pb{display:block;height:8px;background:#e8edf3;border-radius:6px;overflow:hidden;margin-top:4px}.pb i{display:block;height:100%;background:var(--org);border-radius:6px}
+.pb.n i{background:var(--navy)}
+.hd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;padding:9px 14px;font-size:12.5px;color:var(--mute);background:#f8fafc;border-bottom:1px solid var(--line)}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.side h2{font:400 24px/1.1 "Black Han Sans";margin:0 0 4px;color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--bg);border-radius:10px;padding:8px}.stats b{display:block;font-size:18px}.stats span{font-size:12px;color:var(--mute)}
+.tabs{margin:6px 0 10px}.tb{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.goals{font-size:13px;margin:0 0 10px;padding:0;list-style:none}.goals li{padding:4px 0;border-top:1px dashed var(--line)}.goals b{color:var(--mute);font-weight:700;margin-right:6px}
+.vt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vt button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:700}
+.vt button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+#gate{max-width:420px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+#gate h2{font:400 26px "Black Han Sans";margin:0 0 6px;color:var(--navy)}
+#gate input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;margin:12px 0}
+#gate button{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--org);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:8px}
+.note{font-size:12.5px;color:var(--mute)}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:640px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.row,.hd{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.c3,.c4{display:none}}
+</style></head><body>
+<header><h1>메이저맵 <b>플래너</b> 관리자</h1><div class="hb" id="hb"></div></header>
+<section id="gate"><h2>선생님 입장</h2><p class="note">앱스크립트 스크립트 속성에 넣은 ADMIN_KEY를 입력하세요.</p>
+<form id="gf"><input id="gk" type="password" autocomplete="current-password" placeholder="관리자 비밀번호"><button>들어가기</button><div class="err" id="ge"></div></form></section>
+<main id="app" hidden>
+ <div class="kpi" id="kpi"></div>
+ <div class="bar">
+  <select id="fc" aria-label="반"></select>
+  <input type="search" id="fq" placeholder="이름 검색" aria-label="이름 검색">
+  <select id="fs" aria-label="정렬"><option value="last">최근 활동 순</option><option value="min">사용 시간 순</option><option value="pct">작성 정도 순</option><option value="no">반·번호 순</option></select>
+  <label><input type="checkbox" id="ft" checked> 테스트 반 숨기기</label>
+ </div>
+ <div class="wrap"><div class="list" id="list"></div><aside class="side" id="side"><div class="empty">왼쪽에서 학생을 누르면<br>활용 기록과 플래너 화면이 보여요.</div></aside></div>
+</main>
+<script>
+{
+const API_URL="https://script.google.com/macros/s/AKfycby1G1FuFrXVNgVon4ZrpOUgTON7XyxnnKJCtK21g_3aAz92b8n8elvGicrvsz2ZSO0H/exec";
+const TABN={start:"시작",todo:"To-do",man:"만다라트",his:"History",mon:"Monthly",wk:"Weekly",dy:"Daily",an:"분석"};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let KEY="",DATA=[],SEL=null,VTAB="dy",timer=null,frameReady=false,sig="";
+const api=b=>fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(r=>r.json());
+const mins=m=>m>=60?`${Math.floor(m/60)}시간 ${Math.round(m%60)}분`:`${Math.round(m)}분`;
+const ago=s=>{if(!s)return"기록 없음";const d=(Date.now()-new Date(s))/60000;if(d<1)return"방금";if(d<60)return`${Math.floor(d)}분 전`;if(d<1440)return`${Math.floor(d/60)}시간 전`;const t=new Date(s);return`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
+const live=s=>s&&(Date.now()-new Date(s))<5*60000;
+const today=s=>{if(!s)return false;const a=new Date(s),b=new Date();return a.toDateString()===b.toDateString()};
+async function load(silent){if(!silent)$("hb").textContent="불러오는 중…";
+ try{const r=await api({action:"admin",key:KEY});
+  if(!r.ok){if(r.error==="key"||r.error==="locked"||r.error==="nokey"){gate(r.error);return}throw 0}
+  DATA=r.students||[];$("gate").hidden=true;$("app").hidden=false;
+  $("hb").innerHTML=`<span>${new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})} 기준 · 1분마다 새로고침</span><button class="btn" id="rf" type="button">새로고침</button><button class="btn" id="lo" type="button">나가기</button>`;
+  fillCls();draw();if(SEL)side(true)}
+ catch(e){$("hb").textContent="불러오지 못했어요. 인터넷을 확인해 주세요."}}
+function gate(code){sessionStorage.removeItem("mmAdmin");KEY="";$("app").hidden=true;$("gate").hidden=false;$("hb").textContent="";
+ $("ge").textContent=code==="nokey"?"아직 ADMIN_KEY가 설정되지 않았어요. 앱스크립트 → 프로젝트 설정 → 스크립트 속성에 추가해 주세요.":code==="locked"?"비밀번호를 여러 번 틀려서 10분 동안 잠겼어요.":code==="key"?"비밀번호가 달라요.":""}
+function fillCls(){const v=$("fc").value;const cs=[...new Set(DATA.map(s=>s.cls))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
+ $("fc").innerHTML=`<option value="">전체 반</option>`+cs.map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("")}
+function rows(){const c=$("fc").value,q=$("fq").value.trim(),hideT=$("ft").checked,so=$("fs").value;
+ let a=DATA.filter(s=>(!c||s.cls===c)&&(!q||s.name.includes(q))&&!(hideT&&!c&&s.cls==="테스트"));
+ const k={last:s=>-new Date(s.last||0),min:s=>-s.minutes,pct:s=>-s.pct,no:s=>0}[so];
+ a.sort((x,y)=>so==="no"?x.cls.localeCompare(y.cls,"ko",{numeric:true})||(+x.no)-(+y.no):k(x)-k(y));return a}
+function draw(){const a=rows();const mx=Math.max(30,...a.map(s=>s.minutes));
+ const act=a.filter(s=>today(s.last)).length,now=a.filter(s=>live(s.last)).length,avg=a.length?a.reduce((t,s)=>t+s.minutes,0)/a.length:0,pct=a.length?Math.round(a.reduce((t,s)=>t+s.pct,0)/a.length):0;
+ $("kpi").innerHTML=`<div><b>${a.length}명</b><span>학생 · 지금 사용 중 ${now}명</span></div><div><b>${act}명</b><span>오늘 들어온 학생</span></div><div><b>${mins(avg)}</b><span>평균 사용 시간</span></div><div><b>${pct}%</b><span>평균 작성 정도</span></div>`;
+ $("list").innerHTML=a.length?`<div class="hd"><span>학생</span><span>사용 시간</span><span class="c3">작성 정도</span><span class="c4">접속 · 저장 · AI</span></div>`+a.map(s=>`<button class="row" type="button" data-r="${s.row}" aria-pressed="${SEL===s.row}">
+  <span class="nm"><b><i class="dot${live(s.last)?" on":""}"></i>${esc(s.name)}</b><small>${esc(s.cls)}반 ${esc(s.no)}번 · ${live(s.last)?"지금 사용 중":ago(s.last)}</small></span>
+  <span class="mt"><b>${mins(s.minutes)}</b><span class="pb n"><i style="width:${Math.min(100,s.minutes/mx*100)}%"></i></span></span>
+  <span class="mt c3"><b>${s.pct}%</b><span class="pb"><i style="width:${s.pct}%"></i></span></span>
+  <span class="mt c4">${s.logins}회 · ${s.saves}회 · ${s.ai}회</span></button>`).join(""):`<div class="empty">아직 들어온 학생이 없어요.</div>`}
+function side(keep){const s=DATA.find(x=>x.row===SEL);if(!s){$("side").innerHTML=`<div class="empty">학생을 선택하세요.</div>`;return}
+ const tb=Object.entries(s.tabs||{}).sort((a,b)=>b[1]-a[1]);const tm=Math.max(1,...tb.map(t=>t[1]));
+ const head=`<h2>${esc(s.name)}</h2><div class="note">${esc(s.cls)}반 ${esc(s.no)}번 · 첫 접속 ${s.first?ago(s.first):"기록 없음"} · 마지막 ${live(s.last)?"지금 사용 중":ago(s.last)}</div>
+ <div class="stats"><div><b>${mins(s.minutes)}</b><span>사용 시간</span></div><div><b>${s.pct}%</b><span>작성 정도</span></div><div><b>${s.logins} / ${s.saves} / ${s.ai}</b><span>접속·저장·AI</span></div></div>
+ <div class="tabs">${tb.length?tb.map(([k,v])=>`<div class="tb"><span>${esc(TABN[k]||k)}</span><span class="pb n"><i style="width:${v/tm*100}%"></i></span><span>${Math.round(v)}분</span></div>`).join(""):`<div class="note">탭별 사용 기록은 새 버전부터 쌓여요.</div>`}</div>
+ <ul class="goals"><li><b>만다라트</b>${esc(s.mandal)||"-"}</li><li><b>이번 달</b>${esc(s.month)||"-"}</li><li><b>이번 주</b>${esc(s.week)||"-"}</li><li><b>오늘</b>${esc(s.today)||"-"}</li></ul>
+ <div class="vt" id="vt">${["todo","man","his","mon","wk","dy","an"].map(k=>`<button type="button" data-t="${k}" aria-pressed="${VTAB===k}">${TABN[k]}</button>`).join("")}</div>`;
+ if(keep&&$("pv")){$("sh").innerHTML=head;post();return}
+ sig="";$("side").innerHTML=`<div id="sh">${head}</div><iframe id="pv" title="학생 플래너 화면" src="index.html?view#${VTAB}"></iframe><p class="note">학생 화면은 보기 전용이에요. 여기서는 고쳐지지 않아요.</p>`;frameReady=false}
+function post(force){const f=$("pv"),s=DATA.find(x=>x.row===SEL);if(!f||!s||!frameReady)return;const g=SEL+VTAB+JSON.stringify(s.data);if(!force&&g===sig)return;sig=g;f.contentWindow.postMessage({type:"mmView",data:s.data||{},tab:VTAB},location.origin)}
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="mmReady"){frameReady=true;post(true)}});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".row");if(!b)return;SEL=+b.dataset.r;draw();side(false);if(innerWidth<=1000)$("side").scrollIntoView({behavior:"smooth"})});
+$("side").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;VTAB=b.dataset.t;document.querySelectorAll("#vt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===VTAB));post()});
+["fc","fs","ft"].forEach(i=>$(i).addEventListener("change",draw));$("fq").addEventListener("input",draw);
+$("hb").addEventListener("click",e=>{if(e.target.id==="rf")load();if(e.target.id==="lo"){clearInterval(timer);gate("")}});
+$("gf").addEventListener("submit",e=>{e.preventDefault();KEY=$("gk").value.trim();if(!KEY)return;$("ge").textContent="확인 중…";sessionStorage.setItem("mmAdmin",KEY);$("gk").value="";load().then(()=>{if(KEY){clearInterval(timer);timer=setInterval(()=>load(true),60000)}})});
+KEY=sessionStorage.getItem("mmAdmin")||"";if(KEY){load();timer=setInterval(()=>load(true),60000)}
+}
+</script></body></html>

@@ -206,6 +206,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 30px}
 .big3 b.o{color:var(--org)}
 .ph{border:2px dashed var(--org);border-radius:12px;padding:12px;margin-bottom:12px}
 .ph ul{margin:6px 0;padding-left:18px;font-size:14px}
+html.view header,html.view .who,html.view .banner,html.view #acct,html.view #login,html.view .ph,html.view .tools{display:none!important}html.view input,html.view textarea{pointer-events:none}
 </style>
 </head>
 <body>
@@ -348,7 +349,8 @@ const API_URL="https://script.google.com/macros/s/AKfycby1G1FuFrXVNgVon4ZrpOUgTO
 /* ============================================================================ */
 const KEY="mmPlanner1";
 let ACC=null; /* {cls,no,name,token} */
-try{ACC=JSON.parse(localStorage.getItem("mmAcc")||"null")}catch(e){}
+const VIEW=new URLSearchParams(location.search).has("view");if(VIEW)document.documentElement.classList.add("view");
+try{ACC=VIEW?null:JSON.parse(localStorage.getItem("mmAcc")||"null")}catch(e){}
 const lkey=()=>ACC?KEY+":"+ACC.cls+"-"+ACC.no:KEY;
 const api=async(body,ms=30000)=>{const ac=typeof AbortController!=="undefined"?new AbortController():null;const t=ac&&setTimeout(()=>ac.abort(),ms);try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ac?ac.signal:undefined});return await r.json()}finally{t&&clearTimeout(t)}};
 const aiErr=(r,fb)=>r.error==="nokey"?"선생님이 아직 AI 키를 넣지 않았어요.":r.error==="limit"?"오늘 AI 사용 횟수를 다 썼어요. 내일 다시 해 보세요.":/ 50[03]| 429/.test(r.error||"")?"지금 AI를 쓰는 사람이 많아요. 1분 뒤 다시 눌러 주세요.":fb;
@@ -357,7 +359,7 @@ let tmr=null,dirty=false,lastOk="";
 const status=(t,c="")=>{const e=document.getElementById("st");if(e){e.textContent=t;e.className="pill "+c}};
 const summary=()=>{const m=S.me;return{mandal:m.man.main,month:m.mons?.[TODAY().slice(0,7)]?.goal||"",week:m.wks?.[mon0(TODAY())]?.goals||"",today:m.dys?.[TODAY()]?.goal||"",pct:Math.round(["todo","man","his","mon","wk","dy"].reduce((a,k)=>a+Math.min(1,fillCount[k](m)),0)/6*100)}};
 async function push(){if(!API_URL||!ACC||!dirty)return;dirty=false;status("저장 중…");
- try{const r=await api({action:"save",token:ACC.token,data:pack(),summary:summary()});
+ try{const r=await api({action:"save",token:ACC.token,data:pack(),summary:summary(),tab:S.tab});
   if(r.ok){if(!dirty)flag(0);const d=new Date();lastOk=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;status("저장됨 ✓ "+lastOk,"ok")}
   else if(r.error==="token"){status("다시 로그인해 주세요","err");logout(true)}
   else{dirty=true;status("저장 실패 · 폰에 임시 저장","err")}}
@@ -421,7 +423,7 @@ const inp=(p,ph,cls="")=>`<input id="f-${p.replace(/\./g,"-")}" data-k="${p}" cl
 const cta=(p,ph)=>`<textarea class="cta" rows="1" id="f-${p.replace(/\./g,"-")}" data-k="${p}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
 const ta=(p,ph,rows=3)=>`<textarea id="f-${p.replace(/\./g,"-")}" data-k="${p}" rows="${rows}" placeholder="${esc(ed()?ph:"")}"${ro()}>${esc(get(D(),p))}</textarea>`;
 
-const save=()=>{try{localStorage.setItem(lkey(),JSON.stringify({me:pack(),mode:S.mode,who:S.who}))}catch(e){}};
+const save=()=>{if(VIEW)return;try{localStorage.setItem(lkey(),JSON.stringify({me:pack(),mode:S.mode,who:S.who}))}catch(e){}};
 const todayStr=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
 
 /* ---------- 섹션 ---------- */
@@ -571,7 +573,7 @@ function wkNav(){const k=S.ui.wk,cur=mon0(TODAY());const prev=S.me.wks[addD(k,-7
  ${prev&&prev.iss.some(Boolean)?`<div class="hint"><b>지난주 Issues</b> → 이번 주 Task에 해결책을 넣어 보세요<br>${prev.iss.filter(Boolean).map(esc).join("<br>")}</div>`:""}`}
 function dfilled(o){return!!o&&(o.goal||o.rev||o.rows.some(r=>r.t)||o.tt.some(Boolean))}
 function dStrip(){const t=TODAY();const ks=Array.from({length:36},(_,i)=>addD(t,i-28));
- setTimeout(()=>document.querySelector('.dchip[aria-pressed=true]')?.scrollIntoView({inline:"center",block:"nearest"}),0);
+ setTimeout(()=>{const c=document.querySelector('.dchip[aria-pressed=true]'),p=c?.parentElement;if(c&&p)p.scrollLeft=c.offsetLeft-p.clientWidth/2+c.offsetWidth/2},0);
  return`<div class="dstrip" aria-label="날짜 고르기">${ks.map(k=>{const d=pk(k),w=d.getDay();return`<button class="dchip${k===t?" today":""}${w===0||w===6?" wk":""}" data-act="dnav" data-v="${k}" aria-pressed="${k===S.ui.day}"><small>${d.getDate()===1||k===ks[0]?d.getMonth()+1+"월 ":""}${WD[w]}</small><b>${d.getDate()}</b><i class="${dfilled(S.me.dys[k])?"on":""}"></i></button>`}).join("")}</div>`}
 function photoBox(){if(!API_URL||!ACC)return"";const p=S.ui.photo;
  let body="";
@@ -683,7 +685,7 @@ function route(){const h=location.hash.slice(1);S.tab=VIEWS[h]?h:"start";S.ui.re
 const hot=window.claude?.hot;
 const snap=()=>hot?.snapshot?.(()=>({me:S.me,mode:S.mode,who:S.who,ui:S.ui}));
 
-document.addEventListener("input",e=>{const k=e.target.dataset?.k;if(!k||!ed())return;set(S.me,k,e.target.value);
+document.addEventListener("input",e=>{if(VIEW)return;const k=e.target.dataset?.k;if(!k||!ed())return;set(S.me,k,e.target.value);
  if(k.startsWith("man.subs")){const b=+k.split(".")[2];document.querySelectorAll(".mblk")[b]?.querySelectorAll(".mc")[4]?.replaceChildren(e.target.value);document.querySelectorAll(".mblk")[4]?.querySelectorAll(".mc")[b]?.replaceChildren(e.target.value)}
  else if(k.startsWith("man.act")){const [,,b,c]=k.split(".");document.querySelectorAll(".mblk")[b]?.querySelectorAll(".mc")[c]?.replaceChildren(e.target.value)}
  else if(k==="man.main"){document.querySelectorAll(".mblk")[4]?.querySelectorAll(".mc")[4]?.replaceChildren(e.target.value)}
@@ -691,6 +693,7 @@ document.addEventListener("input",e=>{const k=e.target.dataset?.k;if(!k||!ed())r
 document.addEventListener("change",e=>{if(e.target.id==="photo"){readPhoto(e.target);return}const k=e.target.dataset?.k;if(k&&ed()&&/^(his\.start|mon\.goal|mon\.cal)/.test(k))render(true)});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-mode],[data-act]");if(!b)return;
+ if(VIEW&&(b.dataset.mode||/^(tc|tog|hday|hab|wcell|dpen|hpen|wpen|reset|resetN|resetY|photo|phApply|phX|coach)$/.test(b.dataset.act)))return;
  if(b.dataset.mode==="me"&&API_URL&&!ACC){showLogin();return}
  if(b.dataset.mode){S.mode=b.dataset.mode;S.ui.reset=null;save();snap();render(true);return}
  const a=b.dataset.act,v=b.dataset.v;
@@ -729,7 +732,9 @@ function acct(){const e=document.getElementById("acct");
  e.innerHTML=ACC?`<span><b>${esc(ACC.cls)}반 ${esc(ACC.no)}번 ${esc(ACC.name)}</b></span><span id="st" class="pill${lastOk?" ok":""}">${lastOk?"저장됨 ✓ "+lastOk:"불러옴"}</span><button type="button" id="lout">나가기</button>`:`<button type="button" id="lin">내 플래너 열기</button>`}
 const QS=new URLSearchParams(location.search),PRE_CLS=QS.has("test")?"테스트":(QS.get("cls")||"").slice(0,10);
 function showLogin(){document.getElementById("login").classList.add("on");document.getElementById("lerr").textContent="";const c=document.getElementById("lcls");if(PRE_CLS&&!c.value)c.value=PRE_CLS;setTimeout(()=>(PRE_CLS?document.getElementById("lno"):c).focus(),50)}
-if(PRE_CLS&&API_URL&&!ACC)setTimeout(showLogin,300);
+if(PRE_CLS&&API_URL&&!ACC&&!VIEW)setTimeout(showLogin,300);
+setInterval(()=>{if(VIEW||!API_URL||!ACC||document.hidden)return;api({action:"ping",token:ACC.token,tab:S.tab}).catch(()=>{})},60000);
+if(VIEW){addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.type!=="mmView")return;S.me=merge(blank(),e.data.data||{});S.ui.wk=mon0(TODAY());S.ui.day=TODAY();S.ui.ym=TODAY().slice(0,7);link();S.mode="me";if(e.data.tab&&VIEWS[e.data.tab])location.hash=e.data.tab;render();scrollTo(0,0)});parent!==window&&parent.postMessage({type:"mmReady"},location.origin)}
 function logout(silent){if(!silent&&dirty)push();ACC=null;try{localStorage.removeItem("mmAcc")}catch(e){}S.me=blank();link();S.mode="ex";acct();render();if(!silent)showLogin()}
 document.getElementById("acct").addEventListener("click",e=>{if(e.target.id==="lout")logout();if(e.target.id==="lin")showLogin()});
 document.getElementById("lskip").addEventListener("click",()=>{document.getElementById("login").classList.remove("on");S.mode="ex";render()});
@@ -749,11 +754,11 @@ document.getElementById("lform").addEventListener("submit",async e=>{e.preventDe
 
 const start=data=>{
  let s=data&&data.me?data:null;
- if(!s){try{s=JSON.parse(localStorage.getItem(lkey())||"null")}catch(e){}}
+ if(!s&&!VIEW){try{s=JSON.parse(localStorage.getItem(lkey())||"null")}catch(e){}}
  if(s){S.me=merge(blank(),s.me||{});if(s.mode)S.mode=s.mode;if(EX[s.who])S.who=s.who;if(s.ui)Object.assign(S.ui,s.ui,{reset:null,photo:null,coach:null,wk:mon0(TODAY()),day:TODAY(),ym:TODAY().slice(0,7)})}
  link();
  acct();route();
- if(API_URL&&!ACC)showLogin();
+ if(API_URL&&!ACC&&!VIEW)showLogin();
  if(API_URL&&ACC){status("불러오는 중…");api({action:"load",token:ACC.token}).then(r=>{if(r.ok){if(isFlag()){dirty=true;push()}else if(r.data){S.me=merge(blank(),r.data);link();save();render(true)}status("불러옴 ✓","ok")}else if(r.error==="token")logout(true),showLogin()}).catch(()=>status("오프라인 · 폰에 저장된 내용","err"))}
 };
 hot?.ready?hot.ready(start):start(hot?.data??{});
